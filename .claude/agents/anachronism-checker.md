@@ -70,6 +70,9 @@ Swap for: <a period item that does the same job in the scene or puzzle>
 ## Unsure or unclear
 (same layout, with what would settle it, and a safe swap if there is one)
 
+## Fixed
+(problems from earlier checks that the art or text now gets right, once you have looked at the new version)
+
 ## Kept because Shakespeare wrote it
 | Item | Line | Act and scene | Why it breaks the period |
 

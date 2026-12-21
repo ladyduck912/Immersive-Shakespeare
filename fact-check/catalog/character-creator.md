@@ -1,6 +1,6 @@
 # The character creator, map and sound
 
-Checked 21 December 2026 against Renaissance Verona, about 1400 to 1600. Looked at: the work-in-progress code, a wide screenshot, and the artwork rendered by itself. The game was not played through. Line numbers are from that draft and will move. This page was checked from code, plus one rendered figure.
+Checked 21 December 2026 against Renaissance Verona, about 1400 to 1600. Looked at: the work-in-progress code, a wide screenshot, and the artwork rendered by itself. The game was not played through. Rechecked the same day after the art was changed, by rendering the new artwork. This page was checked from code, plus one rendered figure.
 
 Everything here fits.
 
