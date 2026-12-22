@@ -98,11 +98,18 @@ function goRoom(id) {
 function arrive(id) { S.room = id; scene.setRoom(id); setHeld(null); $('creep').hidden = id !== 'orchard'; $('dock').hidden = id === 'orchard'; refresh(); if (id === 'orchard') startSneak(); }
 
 /* ---------- the orchard ---------- */
+let watching;
 function startSneak() {
+  clearInterval(watching);
+  watching = setInterval(() => { // say when it is safe to go
+    if (S?.room !== 'orchard' || !scene.sneak) return clearInterval(watching); if (busy) return;
+    const s = scene.sneak, go = scene.clear, last = s.at === 5; $('fwd').classList.toggle('go', go);
+    $('creepT').textContent = s.to !== s.at ? 'Running…' : go ? (last ? 'Clear. Run to the ladder!' : 'Clear. Run!') : last ? 'Wait. The ladder is next.' : 'Wait for the lantern.';
+  }, 90);
   let caught = 0; $('skip').hidden = true;
   const go = () => scene.resumeSneak();
   const home = () => { S.flags.orchard = 1; run(SNEAK.after, null, () => goRoom('chamber')); };
-  scene.startSneak(S.look, 0, { home, caught() { sound.thud(); caught++; if (caught >= 3) $('skip').hidden = false; run(SNEAK.caught[(caught - 1) % 2], null, go); } });
+  scene.startSneak(S.look, 0, { home, caught() { sound.thud(); caught++; if (caught >= 2) $('skip').hidden = false; run(SNEAK.caught[(caught - 1) % 2], null, go); } });
   scene.pauseSneak(); run(SNEAK.before, null, go); $('skip').onclick = () => { if (!busy) { scene.pauseSneak(); home(); } };
 }
 $('fwd').onclick = () => { if (!busy) scene.stepTo(1); }; $('bck').onclick = () => { if (!busy) scene.stepTo(-1); }; $('leave').onclick = () => { if (!busy) goRoom('tomb'); };
@@ -124,7 +131,7 @@ let tapped = false;
 cv.addEventListener('click', e => {
   if (!tapped || busy) return; tapped = false;
   const b = cv.getBoundingClientRect(), [x, y] = scene.toRoom(e.clientX - b.left, e.clientY - b.top);
-  if (S.room === 'orchard') { const d = x - (scene.sneak?.x ?? x); if (Math.abs(d) > 70) scene.stepTo(Math.sign(d)); return; }
+  if (S.room === 'orchard') { scene.tapped(x); return; }
   let best = null, size = 1e9;
   for (const s of spots()) { const [a, c, w, h] = scene.rect(s), m = 16; if (x > a - m && x < a + w + m && y > c - m && y < c + h + m && w * h < size) { best = s; size = w * h; } }
   if (best) touch(best); else if (held) setHeld(null);

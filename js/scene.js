@@ -82,12 +82,22 @@ export function createScene(canvas) {
 
   /* ---------- the orchard: run from bush to bush, out of the lantern light ---------- */
   let run = null;
-  const SIZE = .62, FOOT = 905;
+  const SIZE = .62, FOOT = 905, SPEED = 430, REACH = 170, REST = 1.1;
+  const hiddenAt = (x, from, to) => Math.min(Math.abs(x - COVERS[from]), to < COVERS.length - 1 ? Math.abs(x - COVERS[to]) : 1e9) < 62;
+  const lit = (m, x) => { const ahead = (x - m.x) * m.dir; return ahead > -30 && ahead < REACH; };
+  function walk(m, dt) { if (m.rest > 0) { m.rest -= dt; if (m.rest <= 0) m.dir *= -1; } else { m.x += m.dir * m.pace * dt; if (m.x > m.to || m.x < m.from) { m.x = Math.max(m.from, Math.min(m.to, m.x)); m.rest = REST; } } }
+  // Would a run to the next bush, started now, get there unseen?
+  function clear() {
+    if (!run || run.to !== run.at || run.at >= COVERS.length - 1) return false;
+    const men = run.men.map(({ x, dir, rest, pace, from, to }) => ({ x, dir, rest, pace, from, to })), end = COVERS[run.at + 1]; let x = COVERS[run.at];
+    while (x < end) { x += SPEED / 30; men.forEach(m => walk(m, 1 / 30)); if (!hiddenAt(x, run.at, run.at + 1) && men.some(m => lit(m, x))) return false; }
+    return true;
+  }
   function startSneak(look, at, hooks) {
     endSneak();
     const make = l => { const m = painted(paintFigure(l, .9), FIG_W, FIG_H); m.scale.set(SIZE, SIZE, 1); m.renderOrder = 3; scene.add(m); return m; };
     const hero = make(look), men = room.guards.map((g, i) => { const mesh = make(PEOPLE.guard.look), pool = new THREE.Mesh(plane, glowMaterial([1, .7, .3])); pool.renderOrder = 4; scene.add(pool); return { ...g, x: g.from + (g.to - g.from) * (.25 + i * .3), dir: i % 2 ? -1 : 1, rest: 0, mesh, pool, light: i + 1 }; });
-    run = { hero, men, at, to: at, x: COVERS[at], hooks, paused: false };
+    run = { hero, men, at, to: at, x: COVERS[at], hooks, paused: false, seen: 0 };
     lamp.col.value.slice(1, 4).forEach(c => c.set(...TINT.fire));
     view.x = goal.x = clampX(run.x + 120, base);
   }
@@ -96,17 +106,18 @@ export function createScene(canvas) {
   function sneakTick(dt, t) {
     const { hero, men } = run, moving = run.to !== run.at;
     if (!run.paused) {
-      for (const m of men) { if (m.rest > 0) { m.rest -= dt; if (m.rest <= 0) m.dir *= -1; } else { m.x += m.dir * m.pace * dt; if (m.x > m.to || m.x < m.from) { m.x = Math.max(m.from, Math.min(m.to, m.x)); m.rest = .8; } } }
+      for (const m of men) walk(m, dt);
       if (moving) {
-        const goalX = COVERS[run.to], d = goalX - run.x, s = 370 * dt; run.x += Math.abs(d) < s ? d : Math.sign(d) * s;
-        const hidden = Math.min(Math.abs(run.x - COVERS[run.at]), run.to < 6 ? Math.abs(run.x - goalX) : 1e9) < 60;
-        if (!hidden && men.some(m => { const ahead = (run.x - m.x) * m.dir; return ahead > -35 && ahead < 205; })) { run.to = run.at; run.x = COVERS[run.at]; run.paused = true; goal.x = clampX(run.x + 120, base); run.hooks.caught(); }
+        const goalX = COVERS[run.to], d = goalX - run.x, s = SPEED * dt; run.x += Math.abs(d) < s ? d : Math.sign(d) * s;
+        // a glimpse is forgiven: he has to see you for a moment
+        run.seen = !hiddenAt(run.x, run.at, run.to) && men.some(m => lit(m, run.x)) ? run.seen + dt : 0;
+        if (run.seen > .1) { run.seen = 0; run.to = run.at; run.x = COVERS[run.at]; run.paused = true; goal.x = clampX(run.x + 120, base); run.hooks.caught(); }
         else if (run.x === goalX) { run.at = run.to; if (run.at === COVERS.length - 1) { run.paused = true; run.hooks.home(); } }
       }
     }
     const bob = moving ? Math.abs(Math.sin(t / 80)) * 12 : 0, low = !moving && run.at < 6 ? 96 : 0;
     hero.position.set(run.x, Y(FOOT - FIG_H * SIZE / 2 - bob + low), 0); hero.rotation.z = moving ? (run.to > run.at ? -.09 : .09) : 0;
-    men.forEach(m => { const sway = m.rest > 0 ? 0 : Math.abs(Math.sin(t / 190 + m.light)) * 6; m.mesh.position.set(m.x, Y(FOOT - 30 - FIG_H * SIZE / 2 - sway), 0); m.mesh.rotation.z = m.rest > 0 ? 0 : -.035 * m.dir; const px = m.x + m.dir * 100; m.pool.position.set(px, Y(862), 0); m.pool.scale.set(330, 130, 1); m.pool.material.uniforms.a.value = 1; lamp.pos.value[m.light].set(m.x + m.dir * 85, Y(790), 250, 1.25); });
+    men.forEach(m => { const sway = m.rest > 0 ? 0 : Math.abs(Math.sin(t / 190 + m.light)) * 6; m.mesh.position.set(m.x, Y(FOOT - 30 - FIG_H * SIZE / 2 - sway), 0); m.mesh.rotation.z = m.rest > 0 ? 0 : -.035 * m.dir; const px = m.x + m.dir * 78; m.pool.position.set(px, Y(862), 0); m.pool.scale.set(270, 120, 1); m.pool.material.uniforms.a.value = 1; lamp.pos.value[m.light].set(m.x + m.dir * 85, Y(790), 250, 1.25); });
   }
 
   function tick(t) {
@@ -137,7 +148,7 @@ export function createScene(canvas) {
   }
   resize(); gl.setAnimationLoop(tick);
   return {
-    startSneak, endSneak, stepTo, resumeSneak() { if (run) run.paused = false; }, pauseSneak() { if (run) run.paused = true; }, get sneak() { return run; },
+    startSneak, endSneak, stepTo, resumeSneak() { if (run) run.paused = false; }, pauseSneak() { if (run) run.paused = true; }, get sneak() { return run; }, get clear() { return clear(); }, tapped(x) { if (!run) return; const back = COVERS[run.at - 1]; stepTo(run.at > 0 && Math.abs(x - back) < 110 ? -1 : 1); },
     setRoom, setGlints, lookAt, release, rect, prepare: art,
     toRoom: (px, py) => [view.x + (px / vw - .5) * 2 * halfW(view.z), view.y + (py / vh - .5) * 2 * halfH(view.z)],
     toScreen: (x, y) => [((x - view.x) / halfW(view.z) / 2 + .5) * vw, ((y - view.y) / halfH(view.z) / 2 + .5) * vh],
