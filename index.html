@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Immersive Shakespeare</title>
-<meta name="claude:search" content="A point-and-click mystery set at the end of Romeo and Juliet. The player creates a character, explores three painted, candlelit rooms in Verona, collects clues, sneaks past guards, mixes a sleeping draught and explains to the Prince what happened. Lines from the play appear on parchment and new text on a dark panel. Made for phones. An adventure game, detective game or hidden clue game.">
+<meta name="claude:search" content="A point-and-click mystery set at the end of Romeo and Juliet. The player creates a character, explores three painted, candlelit rooms in Verona, collects clues, sneaks past guards, mixes a sleeping draught and explains to the Prince what happened. Lines from the play appear on parchment and are spoken aloud in Italian accents. New text is on a dark panel. Made for phones. An adventure game, detective game or hidden clue game.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,7 +14,8 @@
 
 <header id="hud" hidden>
   <button id="mapB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span id="place"></span></button>
-  <button id="sndB" class="ic" aria-label="Sound is on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9q3 3 0 6M18.5 6.5q5 5.500 0 11"/></svg></button>
+  <div class="pair"><button id="vocB" class="ic" aria-label="Voices are on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4z"/><path class="wave" d="M8 9h8M8 12.5h5"/><path class="cut" d="M3 3l18 18"/></svg></button>
+  <button id="sndB" class="ic" aria-label="Sound is on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9q3 3 0 6M18.5 6.5q5 5.5 0 11"/><path class="cut" d="M3 3l18 18"/></svg></button></div>
 </header>
 <nav id="spots" aria-label="Things you can look at here"></nav>
 
@@ -27,12 +28,12 @@
 
 <div id="creep" hidden>
   <button id="bck" aria-label="Run back to the last bush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-  <div><p>Wait, then run.</p><button id="leave">Go back to the tomb</button><button id="skip" hidden>Slip past them</button></div>
+  <div><p id="creepT">Wait for the lantern.</p><button id="leave">Go back to the tomb</button><button id="skip" hidden>Slip past them</button></div>
   <button id="fwd" aria-label="Run to the next bush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
 </div>
 
 <section id="talk" class="sheet game" tabindex="-1" hidden>
-  <div class="top"><canvas id="face" width="168" height="168" hidden></canvas><div><p id="src"></p><p id="who"></p></div></div>
+  <div class="top"><canvas id="face" width="168" height="168" hidden></canvas><div><p id="src"></p><p id="who"></p></div><button id="again2" class="hear" hidden>Hear it again</button></div>
   <div aria-live="polite"><p id="text"></p></div>
   <p id="gloss" hidden></p>
   <div id="opts"></div>

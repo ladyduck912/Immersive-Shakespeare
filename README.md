@@ -15,4 +15,8 @@ It needs no build step. From this folder run `npx http-server`, then open the ad
 - `js/scene.js`: Three.js. Camera, candlelight, and the orchard guards.
 - `js/main.js`: taps, conversations, satchel, puzzles, character creator and saving.
 - `js/sound.js`: the lute and other sounds, made in the browser.
+- `audio/`, `js/voices.js`: the characters' recorded lines. Do not edit these by hand.
+- `tools/make-voices.py`: records them again after a line in the story changes. The top of the file says how.
 - `vendor/`: Three.js 0.170.0 (MIT licence).
+
+The voices were made with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0), using its Italian voices to speak English.

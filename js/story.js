@@ -128,7 +128,7 @@ export const ROOMS = {
     lights: [[300, 190, 700, .55, 'moon'], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [1555, 330, 430, .8], [1310, 640, 260, .5]],
     flames: [], spots: [],
     // each man walks between two points. pace is in room units a second.
-    guards: [{ from: 300, to: 790, pace: 105 }, { from: 720, to: 1080, pace: 125 }, { from: 1010, to: 1490, pace: 140 }]
+    guards: [{ from: 300, to: 760, pace: 100 }, { from: 720, to: 1000, pace: 105 }, { from: 1020, to: 1290, pace: 105 }]
   },
   chamber: {
     name: 'Juliet’s chamber', start: 560,
