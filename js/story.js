@@ -29,7 +29,7 @@ export const PEOPLE = {
   juliet: { name: 'Juliet', look: { skin: '#e2b08c', hair: '#5a3018', style: 'long', cloak: '#d8a79a', trim: '#e6c679', front: '#f0dcc4' } },
   paris: { name: 'Paris', look: { skin: '#e0b08a', hair: '#8a5a2c', style: 'short', cloak: '#4f6a4a', trim: '#e0c27a', hat: 'cap', beard: 'moustache', sad: 1 } },
   capulet: { name: 'Capulet', look: { skin: '#cf9670', hair: '#77706a', style: 'short', cloak: '#6a1f2c', trim: '#d8b46a', front: '#2c1a22', beard: 'full', age: 1, sad: 1, ruff: 1 } },
-  lady: { name: 'Lady Capulet', look: { skin: '#dba882', hair: '#4a2a1c', style: 'braids', cloak: '#8a3040', trim: '#d8b46a', front: '#3a1a24', sad: 1 } },
+  lady: { name: 'Lady Capulet', look: { skin: '#dba882', hair: '#4a2a1c', style: 'up', hat: 'net', cloak: '#8a3040', trim: '#d8b46a', front: '#3a1a24', sad: 1 } },
   montague: { name: 'Montague', look: { skin: '#b98058', hair: '#a8a199', style: 'short', cloak: '#2a4560', trim: '#c9b98a', front: '#18283a', beard: 'full', age: 1, sad: 1, ruff: 1 } },
   benvolio: { name: 'Benvolio, Romeo’s cousin', look: { skin: '#a8704a', hair: '#1f1410', style: 'short', cloak: '#3c6480', trim: '#d9c08a', front: '#25405a', beard: 'point', sad: 1 } },
   mercutio: { name: 'Mercutio', look: { skin: '#d29a6e', hair: '#8a4420', style: 'curls', cloak: '#b5722c', trim: '#f0d9a0', front: '#6a2f38', hat: 'cap', beard: 'moustache' } },
@@ -196,7 +196,7 @@ export const MEMORIES = {
 export const WHEN = { '2.3': 'Monday, at dawn', '2.5': 'Monday, about noon', '3.1': 'Monday afternoon', '4.1': 'Tuesday', '5.2': 'Thursday evening' };
 // Light for the places that appear only in memories.
 export const SETS = {
-  hall: { ambient: [.52, .44, .46], lights: [[120, 490, 480, .9], [700, 490, 520, 1], [1000, 490, 520, 1], [1580, 490, 480, .9]], flames: [[80, 490], [120, 490], [160, 490], [660, 490], [700, 490], [740, 490], [960, 490], [1000, 490], [1040, 490], [1540, 490], [1580, 490], [1620, 490]] },
+  hall: { ambient: [.52, .44, .46], lights: [[120, 490, 480, .9], [700, 490, 520, 1], [1000, 490, 520, 1], [1580, 490, 480, .9]], flames: [[80, 490], [120, 490], [160, 490], [660, 490], [700, 490], [740, 490], [960, 490], [1000, 490], [1040, 490], [1540, 490], [1580, 490], [1620, 490], [60, 380], [445, 380], [655, 380], [1045, 380], [1255, 380], [1640, 380]] },
   mantua: { ambient: [.8, .74, .64], lights: [[850, 200, 1000, .3, 'day']], flames: [] }
 };
 

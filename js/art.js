@@ -247,23 +247,29 @@ function square(g) {
   for (let i = 0; i < 80; i++) oval(g, '#e9efe0', r() * 1700, r() * 260, r() < .15 ? 2.4 : 1.2);
   oval(g, '#e3ead2', 250, 150, 50); oval(g, '#c6d2be', 268, 140, 10);
   // a tall bell tower, then houses round the square
-  box(g, '#8a5a48', 330, 60, 110, 700); box(g, '#5f3a36', 412, 60, 28, 700); for (let y = 90; y < 640; y += 62) box(g, '#c9a184', 330, y, 110, 9); path(g, '#c9a184', 'M320 60h130v-14h-130z'); path(g, '#4b2f30', 'M352 190v-62a33 33 0 0 1 66 0v62z'); path(g, '#6d3a30', 'M326 46L385-30L444 46z');
+  box(g, '#8a5a48', 330, 60, 110, 742); box(g, '#5f3a36', 412, 60, 28, 742); for (let y = 90; y < 640; y += 62) box(g, '#c9a184', 330, y, 110, 9); path(g, '#c9a184', 'M320 60h130v-14h-130z'); path(g, '#4b2f30', 'M352 190v-62a33 33 0 0 1 66 0v62z'); path(g, '#6d3a30', 'M326 46L385-30L444 46z');
   const house = (x, w, y, c, roof) => { box(g, c, x, y, w, 800 - y); g.globalAlpha = .3; box(g, '#24101c', x + w * .76, y, w * .24, 800 - y); g.globalAlpha = 1; path(g, roof, `M${x - 14} ${y + 8}l22-44h${w - 16}l22 44z`); for (let i = 0; i < w / 26; i++) { g.globalAlpha = .35; line(g, '#2a1218', 3, `M${x + 6 + i * 26} ${y - 34}l${(i - w / 52) * 1.4} 40`); } g.globalAlpha = 1;
     for (let a = x + 32; a < x + w - 44; a += 76) for (let b = y + 40; b < 520; b += 112) { path(g, '#d9bd9a', `M${a - 7} ${b + 74}V${b + 18}a24 24 0 0 1 48 0v56z`); const on = r() > .82; path(g, on ? '#eebb62' : '#2c2028', `M${a} ${b + 68}V${b + 20}a17 17 0 0 1 34 0v48z`); if (on) for (let k = -3; k < 6; k++) { g.save(); g.clip(new Path2D(`M${a} ${b + 68}V${b + 20}a17 17 0 0 1 34 0v48z`)); line(g, '#6d4430', 1.8, `M${a + k * 9} ${b}l40 70M${a + k * 9 + 30} ${b}l-40 70`); g.restore(); } } };
   house(-20, 230, 250, '#a5644c', '#7a4034'); house(200, 160, 330, '#b98660', '#81483a'); house(446, 240, 220, '#b0785a', '#7a4034'); house(676, 200, 300, '#94543f', '#6d3a30'); house(866, 250, 200, '#bd9068', '#81483a'); house(1106, 220, 290, '#a66a50', '#7a4034'); house(1316, 400, 170, '#8f5442', '#6d3a30');
   // arcade
   for (let i = 0; i < 6; i++) { const x = 446 + i * 145; path(g, '#cfae88', `M${x} 800V600h145v200z`); path(g, '#2a1c22', `M${x + 22} 800V680a50 52 0 0 1 101 0v120z`); line(g, '#e6cfa6', 4, `M${x + 22} 790V680a50 52 0 0 1 101 0`); box(g, '#8d6e58', x + 128, 680, 17, 120); } box(g, '#e0c59c', 440, 590, 880, 16);
   // the doorway
-  path(g, '#d9bd9a', 'M1476 800V500a84 84 0 0 1 168 0v300z'); path(g, '#4a2c22', 'M1496 800V506a64 64 0 0 1 128 0v294z'); for (let x = 1512; x < 1624; x += 28) line(g, '#2f1a16', 3, `M${x} 470V800`); for (const y of [560, 700]) box(g, '#2c2226', 1496, y, 128, 10); oval(g, '#b98d4a', 1604, 640, 8);
+  path(g, '#d9bd9a', 'M1476 800V500a84 84 0 0 1 168 0v300z'); path(g, '#4a2c22', 'M1496 800V506a64 64 0 0 1 128 0v294z'); for (let x = 1512; x < 1624; x += 28) line(g, '#2f1a16', 3, `M${x} 470V800`); for (const y of [560, 700]) box(g, '#2c2226', 1496, y, 128, 10); oval(g, '#1c1518', 1602, 634, 5); g.strokeStyle = '#1c1518'; g.lineWidth = 4; g.beginPath(); g.arc(1602, 648, 12, 0, 7); g.stroke();
   flags(g, r, 800, '#94806f', '#30282e', '#2a2228');
   // the column with the winged lion of Venice, and the notices
   shade(g, 1290, 830, 100, 14); box(g, '#b8a68e', 1210, 796, 160, 34); box(g, '#d1c0a4', 1226, 770, 128, 28); box(g, '#c3b196', 1246, 250, 84, 524); box(g, '#8c7c6c', 1306, 250, 24, 524); box(g, '#e0d1b4', 1252, 250, 10, 524); path(g, '#c3b196', 'M1226 250h124l-14-30h-96z');
-  path(g, '#a08a5e', 'M1226 218C1226 180 1262 176 1300 182C1306 150 1348 150 1350 178C1356 192 1346 200 1336 204L1334 220z'); path(g, '#c4ad78', 'M1262 184C1250 140 1222 128 1206 120C1210 160 1230 186 1268 200z'); oval(g, '#c4ad78', 1330, 176, 20); oval(g, '#8b7448', 1330, 178, 11);
+  // the lion of Saint Mark: raised wing, mane, paw on an open book
+  line(g, '#8b7448', 7, 'M1238 210C1212 212 1204 196 1212 180'); oval(g, '#c4ad78', 1212, 178, 6, 9);
+  path(g, '#a08a5e', 'M1234 220V198C1232 172 1262 164 1300 168L1318 220H1302L1294 198H1262L1254 220z'); path(g, '#c4ad78', 'M1238 194C1240 172 1266 166 1304 170L1306 184C1280 178 1254 180 1238 194z');
+  for (let i = 0; i < 5; i++) path(g, i % 2 ? '#d9c48f' : '#b59d68', `M1288 178C${1262 - i * 6} ${150 - i * 4} ${1246 - i * 9} ${128 + i * 10} ${1232 - i * 7} ${100 + i * 17}C${1262 - i * 4} ${112 + i * 14} ${1290 - i * 2} ${140 + i * 8} 1300 178z`);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; oval(g, i % 2 ? '#8b7448' : '#a08a5e', 1318 + Math.cos(a) * 19, 156 + Math.sin(a) * 21, 11, 11); }
+  oval(g, '#d0ba86', 1322, 156, 15, 17); path(g, '#d0ba86', 'M1326 154l18 6l-2 12h-16z'); oval(g, '#4a3a2a', 1326, 152, 2.6); oval(g, '#4a3a2a', 1343, 162, 3.2, 2.6); line(g, '#4a3a2a', 2, 'M1330 169h11');
+  path(g, '#c4ad78', 'M1306 184L1334 196L1350 194V204L1328 208L1300 200z'); path(g, '#e8dcc0', 'M1334 220V204Q1346 198 1356 206Q1366 198 1378 204V220Q1366 214 1356 221Q1346 214 1334 220z'); line(g, '#8b7448', 2, 'M1356 206V220');
   box(g, '#e6d5ae', 1246, 512, 78, 62); box(g, '#f0e3c2', 1240, 384, 90, 124); for (let y = 404; y < 470; y += 11) line(g, '#6d5540', 2.4, `M${1250 + r() * 6} ${y}h${58 + r() * 12}`); oval(g, '#a82833', 1286, 488, 10); for (const [x, y] of [[1246, 390], [1324, 390]]) oval(g, '#3a2c2c', x, y, 3.5);
   // the well
   shade(g, 875, 830, 120, 16); path(g, '#a7968a', 'M790 700H960L950 824H800z'); path(g, '#6f6262', 'M905 700H960L950 824H900z'); oval(g, '#c9baa8', 875, 700, 88, 22); oval(g, '#1c161c', 875, 700, 68, 15); for (const x of [806, 944]) line(g, '#4a3830', 11, `M${x} 700V566`); line(g, '#4a3830', 12, 'M796 566H954'); line(g, '#cbb58c', 4, 'M875 570V650'); path(g, '#7d5a3a', 'M856 650h38l-5 36h-28z'); line(g, '#3a2c2c', 3, 'M856 656h38');
-  // the Watch's lantern on a post
-  line(g, '#33272a', 11, 'M620 850V690'); path(g, '#2a2226', 'M590 606l30-26 30 26v8h-60zM592 676h56v12h-56z'); path(g, '#ffd98a', 'M598 614h44v62h-44z');
+  // the Watch's lantern, hung from a bracket on the arcade
+  line(g, '#2a2226', 6, 'M598 572H624M598 572V600'); line(g, '#2a2226', 3, 'M620 572V580'); path(g, '#2a2226', 'M590 606l30-26 30 26v8h-60zM592 676h56v12h-56z'); path(g, '#ffd98a', 'M598 614h44v62h-44z');
   // ropes and posts round the place
   const posts = [[540, 850], [760, 836], [1010, 838], [1250, 860]]; for (const [x, y] of posts) { shade(g, x, y + 4, 18, 5); line(g, '#5a4030', 10, `M${x} ${y}v-86`); } line(g, '#d8c69a', 5, 'M540 776Q650 816 760 762M760 762Q885 806 1010 764M1010 764Q1130 812 1250 786');
   // straw, in two places
@@ -277,26 +283,38 @@ function square(g) {
 }
 
 /* ---------- places seen only in memories ---------- */
+// A wall torch in an iron ring. Its flame is drawn by the light code.
+function torch(g, x, y) { path(g, '#6b4228', `M${x - 8} ${y}h16l-5 104h-6z`); path(g, '#a9713e', `M${x - 8} ${y}h6l1 104h-2z`); path(g, '#2a1a16', `M${x - 13} ${y - 8}h26l-4 24h-18z`); line(g, '#2a2024', 6, `M${x - 16} ${y + 46}h32`); }
 function hall(g) {   // the Capulet feast
   const r = random(71);
   box(g, '#5e2430', 0, 0, 1700, 800);
   for (let i = 0; i < 10; i++) { box(g, '#43201c', i * 190, 0, 46, 96); box(g, '#6d3a2a', i * 190, 0, 12, 96); } box(g, '#43201c', 0, 92, 1700, 26); box(g, '#8d5a38', 0, 92, 1700, 6);
   for (const x of [250, 850, 1450]) { path(g, '#b79a78', `M${x - 190} 800V430C${x - 190} 180 ${x + 190} 180 ${x + 190} 430V800z`); path(g, fade(g, 0, 240, 0, 800, '#2a1524', '#7c3a34'), `M${x - 158} 800V430C${x - 158} 222 ${x + 158} 222 ${x + 158} 430V800z`); line(g, '#dcc19a', 5, `M${x - 178} 790V430C${x - 178} 196 ${x + 178} 196 ${x + 178} 430`); }
-  for (const x of [550, 1150]) { path(g, '#2f4a5c', `M${x - 74} 210h148v400l-37 34l-37-34l-37 34l-37-34z`); path(g, '#4a6c7c', `M${x - 74} 210h30v434l-30-34z`); path(g, '#d1a558', `M${x - 34} 330h68v50q0 44-34 62q-34-18-34-62z`); path(g, '#8e2f3c', `M${x - 24} 340h48v40q0 34-24 48q-24-14-24-48z`); line(g, '#d1a558', 7, `M${x - 90} 206h180`); }
+  for (const x of [550, 1150]) { path(g, '#2f4a5c', `M${x - 74} 210h148v400l-37 34l-37-34l-37 34l-37-34z`); path(g, '#4a6c7c', `M${x - 74} 210h30v434l-30-34z`); path(g, '#d1a558', `M${x - 34} 330h68v50q0 44-34 62q-34-18-34-62z`); path(g, '#8e2f3c', `M${x - 24} 340h48v40q0 34-24 48q-24-14-24-48z`); path(g, '#d1ab62', `M${x - 18} 384q2-26 18-26t18 26h7v7h-50v-7z`); line(g, '#d1ab62', 4, `M${x - 12} 402h24`); line(g, '#d1a558', 7, `M${x - 90} 206h180`); }
+  for (const x of [60, 445, 655, 1045, 1255, 1640]) torch(g, x, 400);
   // guests dancing, far off
   const gowns = ['#9d3a44', '#3c6470', '#b5803c', '#6a4470', '#4f6b4a', '#a85a48'];
-  for (let i = 0; i < 17; i++) { const x = 110 + i * 92 + r() * 24, y = 800 + r() * 16, h = 214 + r() * 34, c = gowns[i % 6]; path(g, c, `M${x - 14} ${y - h + 44}Q${x} ${y - h + 30} ${x + 14} ${y - h + 44}L${x + 20} ${y - h * .52}L${x + (i % 2 ? 48 : 24)} ${y}H${x - (i % 2 ? 48 : 24)}L${x - 20} ${y - h * .52}z`); g.globalAlpha = .3; path(g, '#1a0a10', `M${x} ${y - h + 36}Q${x + 10} ${y - h + 36} ${x + 14} ${y - h + 44}L${x + 20} ${y - h * .52}L${x + (i % 2 ? 48 : 24)} ${y}H${x + 6}z`); g.globalAlpha = 1; oval(g, ['#d9a07a', '#a86b48', '#e0ab88'][i % 3], x, y - h + 18, 14, 17); path(g, ['#2a1a14', '#6b3a20', '#c9a35c'][i % 3], `M${x - 15} ${y - h + 16}Q${x} ${y - h - 12} ${x + 15} ${y - h + 16}Q${x} ${y - h + 4} ${x - 15} ${y - h + 16}z`); line(g, c, 10, `M${x + 14} ${y - h + 54}Q${x + 36} ${y - h + 70} ${x + 46} ${y - h + 52}`); if (i % 3 === 0) box(g, '#f0dfb3', x - 11, y - h + 13, 22, 7); }
+  for (let i = 0; i < 17; i++) { const x = 110 + i * 92 + r() * 24, y = 800 + r() * 16, h = 214 + r() * 34, c = gowns[i % 6]; path(g, c, `M${x - 14} ${y - h + 44}Q${x} ${y - h + 30} ${x + 14} ${y - h + 44}L${x + 20} ${y - h * .52}L${x + (i % 2 ? 48 : 24)} ${y}H${x - (i % 2 ? 48 : 24)}L${x - 20} ${y - h * .52}z`); g.globalAlpha = .3; path(g, '#1a0a10', `M${x} ${y - h + 36}Q${x + 10} ${y - h + 36} ${x + 14} ${y - h + 44}L${x + 20} ${y - h * .52}L${x + (i % 2 ? 48 : 24)} ${y}H${x + 6}z`); g.globalAlpha = 1; oval(g, ['#d9a07a', '#a86b48', '#e0ab88'][i % 3], x, y - h + 18, 14, 17); path(g, ['#2a1a14', '#6b3a20', '#c9a35c'][i % 3], `M${x - 15} ${y - h + 16}Q${x} ${y - h - 12} ${x + 15} ${y - h + 16}Q${x} ${y - h + 4} ${x - 15} ${y - h + 16}z`); line(g, c, 10, `M${x + 14} ${y - h + 54}Q${x + 36} ${y - h + 70} ${x + 46} ${y - h + 52}`); if (i % 3 === 0) { oval(g, '#f0e4c8', x, y - h + 19, 13, 16); for (const d of [-5, 5]) oval(g, '#3a2020', x + d, y - h + 16, 2.6, 1.9); line(g, '#8a4a44', 2, `M${x - 4} ${y - h + 27}h8`); } }
   flags(g, r, 806, '#a5744f', '#3d1d1c', '#4a2820');
   for (const x of [120, 700, 1000, 1580]) { line(g, '#33201c', 10, `M${x} 830V540`); line(g, '#33201c', 7, `M${x - 40} 546Q${x} 578 ${x + 40} 546`); for (const d of [-40, 0, 40]) candle(g, x + d, 542, 44, 14); }
 }
 function mantua(g) {   // a street under an arcade, in the morning
   const r = random(83);
   g.fillStyle = fade(g, 0, 0, 0, 640, '#6fa0b4', '#c9d3bd', '#f0d3a0'); g.fillRect(0, 0, 1700, 800);
-  for (const [x, w, h, c] of [[-20, 300, 520, '#b8704e'], [270, 250, 420, '#d09a68'], [510, 200, 480, '#a9604a'], [700, 260, 360, '#c98a5c'], [950, 220, 500, '#bd7a56'], [1160, 280, 430, '#cf9c70'], [1430, 300, 540, '#ab6148']]) { const y = 800 - h; box(g, c, x, y, w, h); g.globalAlpha = .28; box(g, '#3a1a1c', x + w * .72, y, w * .28, h); g.globalAlpha = 1; path(g, '#8a4433', `M${x - 14} ${y + 6}l24-40h${w - 20}l24 40z`); line(g, '#c06a4a', 4, `M${x + 8} ${y - 30}h${w - 16}`); for (let a = x + 34; a < x + w - 40; a += 68) for (let b = y + 46; b < 560; b += 104) { path(g, '#4a2a2a', `M${a} ${b + 58}V${b + 16}a16 16 0 0 1 32 0v42z`); box(g, r() > .5 ? '#5f7a5a' : '#6d4a34', a - 14, b + 6, 12, 52); box(g, '#5f7a5a', a + 34, b + 6, 12, 52); } }
+  for (const [x, w, h, c] of [[-20, 300, 520, '#b8704e'], [270, 250, 420, '#d09a68'], [510, 200, 480, '#a9604a'], [700, 260, 360, '#c98a5c'], [950, 220, 500, '#bd7a56'], [1160, 280, 430, '#cf9c70'], [1430, 300, 540, '#ab6148']]) { const y = 800 - h; box(g, c, x, y, w, h); g.globalAlpha = .28; box(g, '#3a1a1c', x + w * .72, y, w * .28, h); g.globalAlpha = 1; path(g, '#8a4433', `M${x - 14} ${y + 6}l24-40h${w - 20}l24 40z`); line(g, '#c06a4a', 4, `M${x + 8} ${y - 30}h${w - 16}`); for (let a = x + 34; a < x + w - 40; a += 68) for (let b = y + 46; b < 482; b += 104) { path(g, '#4a2a2a', `M${a} ${b + 58}V${b + 16}a16 16 0 0 1 32 0v42z`); for (const d of [a - 14, a + 34]) { box(g, '#7a5236', d, b + 6, 12, 52); line(g, '#573722', 1.6, `M${d + 6} ${b + 7}v50`); } } }
+  box(g, '#c9a87c', 0, 540, 1700, 262);
   for (let i = 0; i < 6; i++) { const x = i * 300 + 20; path(g, '#d9bd92', `M${x - 40} 800V600C${x + 10} 600 ${x - 6} 560 ${x - 6} 560H${x + 300}V640C${x + 240} 520 ${x + 60} 520 ${x + 26} 660V800z`); path(g, '#4b2c28', `M${x + 34} 800V664C${x + 66} 546 ${x + 226} 546 ${x + 258} 664V800z`); box(g, '#ead2a8', x - 46, 596, 78, 14); g.globalAlpha = .35; box(g, '#6b4030', x + 8, 610, 18, 190); g.globalAlpha = 1; }
   box(g, '#c9a87c', 0, 540, 1700, 24); line(g, '#f0dcb4', 4, 'M0 541H1700');
-  // an apothecary's stall under the arcade
-  box(g, '#6d4a34', 1090, 706, 200, 20); box(g, '#4a3024', 1104, 726, 172, 78); for (let i = 0; i < 6; i++) { const x = 1106 + i * 30; path(g, ['#e8dcc0', '#cfc09c'][i % 2], `M${x} 672h22q-5 17 0 34h-22q5-17 0-34z`); box(g, ['#3f6a94', '#8a4550', '#4f7d5c'][i % 3], x + 1, 680, 20, 5); }
+  // the poor apothecary's shop, as Romeo describes it in 5.1: a tortoise, a stuffed alligator, fish skins, empty boxes, green clay pots
+  g.save(); g.translate(172, 0);
+  line(g, '#8a7058', 3, 'M1110 640H1272'); line(g, '#8a7058', 2, 'M1140 612V640M1212 606V636M1250 606V636M1120 640V654M1272 640V650');
+  oval(g, '#6b5a34', 1140, 656, 23, 16); oval(g, '#8f7a48', 1137, 652, 17, 11); line(g, '#5a4a2c', 2, 'M1126 648L1150 660M1148 646L1130 662'); oval(g, '#8f8050', 1166, 658, 6, 5); for (const x of [1126, 1154]) oval(g, '#8f8050', x, 670, 5, 6);
+  path(g, '#5c6b44', 'M1180 646Q1206 630 1232 640L1268 636L1282 642L1268 648L1232 652Q1206 660 1180 652L1164 662z'); line(g, '#8a9660', 2, 'M1184 644q22-10 46 0M1240 645h36'); for (const x of [1204, 1226]) line(g, '#5c6b44', 5, `M${x} 652l-5 10`);
+  for (const x of [1096, 1290]) { path(g, '#b7ab8c', `M${x} 640q12 20 0 40q-12-20 0-40zM${x - 8} 690l8-12l8 12z`); line(g, '#857a60', 1.6, `M${x} 646v30`); }
+  box(g, '#6d4a34', 1090, 716, 200, 14); box(g, '#4a3024', 1104, 730, 172, 74); line(g, '#33201a', 3, 'M1150 732V800M1206 732V800');
+  for (const [x, w] of [[1104, 34], [1142, 26]]) { box(g, '#8d6a48', x, 696, w, 20); box(g, '#3a2620', x + 4, 696, w - 8, 6); }
+  for (const x of [1186, 1220, 1254]) { path(g, '#5d7350', `M${x} 716q-13-14-5-30h20q8 16-5 30z`); path(g, '#7f966c', `M${x} 712q-8-12-3-24h5q-3 12 2 24z`); box(g, '#465a3e', x - 7, 682, 24, 5); }
+  g.restore();
   flags(g, r, 800, '#d3b083', '#7d5a48', '#8f6a50');
 }
 
@@ -369,6 +387,7 @@ export function drawFigure(g, o) {
   if (st === 'braids') { path(g, h, cap); line(g, hd, 2.5, 'M160 30V72'); for (const x of [102, 218]) for (let i = 0; i < 8; i++) { oval(g, i % 2 ? h : tint(h, .85), x + (i % 2 ? 4 : -4), 118 + i * 17, 11, 11); } for (const x of [102, 218]) oval(g, t, x, 254, 8, 6); line(g, hl, 3, 'M122 58Q136 40 154 38'); }
   if (st === 'hood') { path(g, k, 'M160 14C96 14 82 84 88 144C92 180 106 200 126 212C106 170 102 120 110 92C118 62 140 54 160 54S202 62 210 92C218 120 214 170 194 212C214 200 228 180 232 144C238 84 224 14 160 14z'); path(g, kd, 'M168 14C224 16 238 84 232 144C228 180 214 200 194 212C214 170 218 120 210 92C204 70 192 60 178 56C186 40 180 24 168 14z'); path(g, h, 'M112 94C118 66 140 56 160 56S202 66 208 94C194 74 180 70 160 72S126 74 112 94z'); line(g, kl, 3, 'M150 18C110 24 94 70 94 130'); }
   if (o.hat === 'cowl') { path(g, k, 'M84 190C100 176 118 190 130 204Q160 224 190 204C202 190 220 176 236 190C240 226 200 246 160 246S80 226 84 190z'); path(g, kd, 'M190 204C202 190 220 176 236 190C240 226 200 246 160 246C184 236 192 222 190 204z'); }
+  if (o.hat === 'net') { for (const x of [104, 216]) { oval(g, h, x, 114, 13, 28); line(g, hl, 2.4, `M${x - 5} 96q-3 18 3 36`); } path(g, h, 'M104 104C94 40 126 26 160 26S226 40 216 104C208 82 188 72 160 72S112 82 104 104z'); g.save(); g.clip(new Path2D('M108 78C104 38 130 26 160 26S216 38 212 78C196 58 180 54 160 54S124 58 108 78z')); for (let i = -4; i < 14; i++) line(g, t, 1.8, `M${90 + i * 14} 20l60 66M${90 + i * 14} 86l60-66`); g.restore(); line(g, t, 5, 'M106 82Q124 54 160 54T214 82'); for (const [x, y] of [[126, 62], [160, 54], [194, 62]]) oval(g, '#f4ead6', x, y, 5); }
   if (o.hat === 'cap') { path(g, kd, 'M92 66C84 20 236 14 232 64C228 78 200 60 160 62S98 82 92 66z'); path(g, k, 'M96 60C92 26 170 14 206 28C170 30 120 40 108 66z'); line(g, t, 5, 'M96 68Q160 50 228 66'); path(g, '#efe2c4', 'M212 58C240 20 268 18 282 30C262 36 246 54 226 66z'); line(g, '#a08b68', 2, 'M218 60C240 36 258 28 278 30'); }
   if (o.hat === 'helm') { path(g, '#59656c', 'M100 88C96 14 224 14 220 88C190 74 130 74 100 88z'); path(g, '#96a6aa', 'M100 88C96 30 130 22 156 24C130 38 122 60 122 80z'); path(g, '#434d55', 'M78 96C100 70 220 70 242 96C200 84 120 84 78 96z'); }
   if (o.hat === 'coif') { path(g, '#efe5d0', 'M160 22C102 22 92 80 98 150C108 120 108 92 122 74C140 62 180 62 198 74C212 92 212 120 222 150C228 80 218 22 160 22z'); path(g, '#c4b59c', 'M176 23C218 28 228 84 222 150C212 120 212 92 198 74C196 52 190 36 176 23z'); path(g, '#f7eedb', 'M100 158Q112 186 130 200Q160 222 190 200Q208 186 220 158Q232 210 206 226Q160 250 114 226Q88 210 100 158z'); }
@@ -384,7 +403,7 @@ export function paintFigure(look, scale = 1.3) {
 export const ARM_W = 330, ARM_H = 80;
 export function paintArm(look, sword) {
   const [c, g] = canvas(ARM_W, ARM_H, 1.3), k = look.cloak, t = look.trim || '#d8b46a';
-  if (sword) { path(g, '#dfe6e2', 'M150 37L326 40L150 44z'); path(g, '#8b9a9c', 'M150 41L326 40L150 44z'); line(g, '#c79a4a', 5, 'M150 22V60'); line(g, '#c79a4a', 4, 'M150 26Q128 20 126 40'); line(g, '#4a2d1f', 7, 'M126 40H150'); }
+  if (sword) { path(g, '#dfe6e2', 'M150 37L326 40L150 44z'); path(g, '#8b9a9c', 'M150 41L326 40L150 44z'); line(g, '#c79a4a', 5, 'M150 22V60'); line(g, '#c79a4a', 4, 'M150 26Q128 20 126 40M150 58Q134 62 128 46M150 30Q166 40 150 54'); line(g, '#4a2d1f', 7, 'M126 40H150'); }
   path(g, tint(k, .58), 'M4 40C4 14 40 12 60 20L122 30V52L56 66C30 72 4 66 4 40z'); path(g, k, 'M6 36C8 14 40 14 60 21L122 30V42L58 50C32 54 8 52 6 36z'); path(g, t, 'M114 28h11v25h-11z');
   oval(g, look.skin, 134, 41, 13, 10); line(g, tint(look.skin, .72), 2.5, 'M130 36h12M130 42h13M131 47h10');
   brush(c, g, ARM_W, ARM_H, [[260, 12, 3, .25]], 5);
