@@ -1,17 +1,18 @@
 // The game itself: taps, conversations, the satchel, the puzzles, the character creator and saving.
 import { createScene, GHOSTS } from './scene.js';
 import { paintPortrait } from './art.js';
+import { createNotebook, freshNotebook } from './notebook.js';
 import * as sound from './sound.js';
-import { ROOMS, PEOPLE, ITEMS, PROOF, ORDER, CALLINGS, PLACES, MEMORIES, WHEN, TALK, PROLOGUE, INTRO, WRONG_USE, SNEAK, HERBS, DRAUGHT, DRAUGHT_WRONG, DRAUGHT_DONE, DUEL, DUEL_DONE, finale, hint, G } from './story.js';
+import { ROOMS, PEOPLE, ITEMS, PROOF, ORDER, CALLINGS, PLACES, MEMORIES, WHEN, TALK, PROLOGUE, INTRO, WRONG_USE, SNEAK, HERBS, DRAUGHT, DRAUGHT_WRONG, DRAUGHT_DONE, DUEL, DUEL_DONE, finale, hint, G, CLUES, QUESTIONS, KNOWN, THEORY, OBJECT } from './story.js';
 
 const $ = id => document.getElementById(id), KEY = 'immersive-shakespeare-1';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let S = null, scene = null, held = null, steps = [], after = null, busy = false;
 
 /* ---------- saving ---------- */
-const fresh = () => ({ name: '', calling: 'scribe', look: { skin: '#c68a62', hair: '#3a2118', style: 'curls', cloak: '#2f5d50', hat: '', beard: '' }, stage: 'make', room: 'tomb', flags: {}, items: [], proof: [], seen: [], lines: [], recalled: [], asked: [] });
+const fresh = () => ({ name: '', calling: 'scribe', look: { skin: '#c68a62', hair: '#3a2118', style: 'curls', cloak: '#2f5d50', hat: '', beard: '' }, stage: 'make', room: 'tomb', flags: {}, items: [], proof: [], seen: [], lines: [], recalled: [], asked: [], nb: freshNotebook() });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
-const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (!d?.look) return null; if (d.flags?.nurse) d.flags.openSquare = 1; /* saved before the square was added */ return { ...fresh(), ...d }; } catch { return null; } };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (!d?.look) return null; if (d.flags?.nurse) d.flags.openSquare = 1; /* saved before the square was added */ return { ...fresh(), ...d, nb: { ...freshNotebook(), ...d.nb } }; } catch { return null; } };
 
 // what the story file can see and do
 const api = {
@@ -19,7 +20,7 @@ const api = {
   flag: k => !!S.flags[k], set: k => { S.flags[k] = 1; }, has: k => S.items.includes(k), proved: k => S.proof.includes(k),
   give(k) { if (!S.items.includes(k)) S.items.push(k); sound.chime(); toast(`Added to your satchel: ${ITEMS[k].name}`); drawBag(k); },
   take(k) { S.items = S.items.filter(i => i !== k); drawBag(); },
-  prove(k) { if (S.proof.includes(k)) return; S.proof.push(k); sound.chime(); toast(`Journal: ${PROOF[k].name} (${S.proof.length} of ${ORDER.length})`); $('jn').textContent = S.proof.length; },
+  prove(k) { if (S.proof.includes(k)) return; S.proof.push(k); sound.chime(); toast(`Link found: ${PROOF[k].name} (${S.proof.length} of ${ORDER.length})`); $('jn').textContent = S.proof.length; },
   open(room) { if (S.flags[PLACES[room]]) return; S.flags[PLACES[room]] = 1; setTimeout(() => { sound.chime(); toast(`New on your map: ${ROOMS[room].name}`); $('mapB').classList.add('news'); }, 900); },
   recalled: k => S.recalled.includes(k),
   ready: () => S.proof.length === ORDER.length && !!S.flags.confess,
@@ -118,7 +119,7 @@ const spots = () => ROOMS[S.room].spots.filter(s => forMe(s) && !s.gone?.(api));
 function refresh() {
   if (!S || S.stage !== 'play') return;
   scene.setGlints(spots().map(spot => ({ spot, seen: S.seen.includes(S.room + spot.id) })));
-  $('jn').textContent = S.proof.length; $('place').textContent = ROOMS[S.room].name;
+  collect(); $('jn').textContent = S.proof.length; $('place').textContent = ROOMS[S.room].name;
   $('spots').textContent = '';
   for (const s of spots()) { const b = el('button', '', s.label); b.onfocus = () => { if (!busy) { const r = scene.rect(s); scene.panTo(r[0] + r[2] / 2); } }; b.onclick = () => touch(s); $('spots').append(b); }
 }
@@ -210,8 +211,34 @@ function openMap() {
   for (const [id, x, y] of [['tomb', 78, 20], ['cell', 24, 40], ['chamber', 66, 78], ['square', 50, 55]]) { if (PLACES[id] && !S.flags[PLACES[id]]) continue; const b = el('button', 'pin' + (id === S.room ? ' here' : ''), ROOMS[id].name); b.style.left = x + '%'; b.style.top = y + '%'; if (id === S.room) b.append(el('small', '', 'You are here')); b.onclick = () => id === S.room ? closeAll() : goRoom(id === 'chamber' && !S.flags.orchard ? 'orchard' : id); m.append(b); }
   d.append(m); if (Object.values(PLACES).some(f => f && !S.flags[f])) d.append(el('p', 'hint', 'More of Verona opens as you learn more.'));
 }
+/* ---------- the notebook ---------- */
+let book = null;
+const met = { m: k => S.recalled.includes(k), f: k => !!S.flags[k], p: k => S.proof.includes(k) };
+// Write down every clue that the player has come across since the last look.
+function collect() {
+  let fresh = 0; for (const [id, c] of Object.entries(CLUES)) if (forMe(c) && !S.nb.found.includes(id) && c.by.some(b => b[1] === ':' ? met[b[0]](b.slice(2)) : S.seen.includes(b))) { S.nb.found.push(id); fresh++; }
+  $('jB').classList.toggle('news', !!book?.waiting()); if (fresh) save();
+}
+function startBook() {
+  // An option appears once the player has come across what it is about.
+  const known = o => !o.needs || o.needs.some(c => S.nb.found.includes(c));
+  const slots = Object.fromEntries(Object.entries(THEORY.slots).map(([id, slot]) => [id, { ...slot, get options() { return Object.fromEntries(Object.entries(slot.options).filter(([, o]) => known(o))); } }]));
+  book = createNotebook({ clues: CLUES, questions: QUESTIONS, suspects: KNOWN, theory: { ...THEORY, slots } }, S.nb, {
+    trade: S.calling, save, quote, hint: () => hint(api), click: sound.click, right: sound.chime, wrong: sound.thud, answered: () => false,
+    face: (canvas, id) => paintPortrait(canvas, PEOPLE[id].look), replay: id => { closeAll(); run([{ see: id }], null); }
+  });
+}
+const swap = (d, text, go) => { const b = el('button', 'x', text); b.onclick = () => { sound.click(); go(); }; d.querySelector('header .x').before(b); };
+function openBook() { if (busy) return; const d = dialog('Notebook'); swap(d, 'Story so far', openJournal); book.open(d); }
+// The theory is told to the Prince once the six links are in order.
+function openTheory() {
+  const d = dialog('What do you believe?'), msg = el('p', 'hint'), b = el('button', 'main', 'Say it to the Prince');
+  d.append(el('p', '', 'The Prince has heard what happened. Now he asks what you make of it. Tap a gap to fill it or change it.')); book.sentence(d, () => { msg.textContent = ''; });
+  b.onclick = () => { if (!book.full()) { msg.textContent = 'Fill every gap first.'; return; } const bad = Object.keys(THEORY.slots).find(k => THEORY.slots[k].right && S.nb.theory[k] !== THEORY.slots[k].right); if (bad) { sound.thud(); msg.textContent = OBJECT[bad]; return; } closeAll(); sound.chime(); run(finale(api), ROOMS.tomb.spots[0]); };
+  d.append(b, msg);
+}
 function openJournal() {
-  if (busy) return; const d = dialog(`${S.name}’s journal`);
+  if (busy) return; const d = dialog('Story so far'); swap(d, 'Notebook', openBook);
   d.append(el('p', 'lead', 'Juliet was buried two days ago, and died last night. Six things led to it.'));
   const ol = el('ol', 'proof');
   const found = ORDER.filter(k => S.proof.includes(k)); [...S.proof].forEach(k => { const li = el('li'); li.append(el('h3', '', PROOF[k].name), el('p', '', PROOF[k].text), quote(...PROOF[k].play)); ol.append(li); });
@@ -264,7 +291,7 @@ function openChain() {
     if (pick.length < ORDER.length) { msg.textContent = 'Choose all six first.'; return; }
     const right = pick.filter((k, i) => k === ORDER[i]).length;
     if (right < ORDER.length) { sound.thud(); msg.textContent = `The Prince frowns. ${right === 0 ? 'None of them is' : right === 1 ? 'One is' : right + ' are'} in the right place. Tap a link to take it back.`; return; }
-    closeAll(); sound.chime(); run(finale(api), ROOMS.tomb.spots[0]);
+    sound.chime(); openTheory();
   };
   d.append(list, b, msg); draw();
 }
@@ -290,7 +317,8 @@ function openDuel() {
 function ending() {
   S.stage = 'end'; save(); stage(); paintPortrait($('endFace'), S.look);
   $('endName').textContent = `${S.name}, ${CALLINGS[S.calling].name.toLowerCase()}, who found the true descent`;
-  const all = Object.entries(ROOMS).flatMap(([r, v]) => v.spots.filter(forMe).map(s => r + s.id)); $('endCount').textContent = `You looked at ${S.seen.filter(k => all.includes(k)).length} of ${all.length} things in Verona, saw ${S.recalled.length} of ${Object.keys(MEMORIES).length} memories, and met ${S.lines.length} passages of Shakespeare.`;
+  const mine = THEORY.slots.blame.options[S.nb.theory.blame]; $('endTheory').textContent = mine ? `You told the Prince that most of the blame belongs to ${mine.t}. ${mine.end}` : '';
+  const all = Object.entries(ROOMS).flatMap(([r, v]) => v.spots.filter(forMe).map(s => r + s.id)); $('endCount').textContent = `You looked at ${S.seen.filter(k => all.includes(k)).length} of ${all.length} things in Verona, saw ${S.recalled.length} of ${Object.keys(MEMORIES).length} memories, answered ${S.nb.answers.length} questions, and met ${S.lines.length} passages of Shakespeare.`;
 }
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); }
 
@@ -322,14 +350,14 @@ $('makeForm').onsubmit = e => { e.preventDefault(); S.name = $('name').value.tri
 /* ---------- moving between the title, the creator, the game and the end ---------- */
 function stage() { const g = S?.stage; $('title').hidden = g !== undefined; $('make').hidden = g !== 'make'; $('hud').hidden = $('dock').hidden = g !== 'play'; if (g !== 'play') $('creep').hidden = true; $('end').hidden = g !== 'end'; document.body.dataset.stage = g || 'title'; if (scene) scene.drift = g !== 'play'; }
 function enter() {
-  S.stage = 'play'; stage(); paintPortrait($('face'), S.look); drawBag(); save();
+  S.stage = 'play'; startBook(); stage(); paintPortrait($('face'), S.look); drawBag(); save();
   if (S.flags.begun) arrive(S.room); else { S.room = 'tomb'; scene.setRoom('tomb'); refresh(); run(PROLOGUE, null, () => run(INTRO(api), ROOMS.tomb.spots[0])); }
 }
 function make() { S = S && S.stage === 'make' ? S : fresh(); stage(); $('name').value = S.name; buildMaker(); preview(); $('make').scrollTop = 0; }
 function restart() { closeAll(); const look = S.look, name = S.name, calling = S.calling; S = fresh(); Object.assign(S, { look, name, calling }); setHeld(null); make(); save(); }
 
 $('talk').onclick = e => { if (!e.target.closest('button') && !$('next').hidden) next(); }; $('next').onclick = next;
-$('mapB').onclick = openMap; $('jB').onclick = openJournal; $('lookB').onclick = () => { if (!busy) { scene.flash(); sound.click(); } };
+$('mapB').onclick = openMap; $('jB').onclick = openBook; $('lookB').onclick = () => { if (!busy) { scene.flash(); sound.click(); } };
 $('cancelUse').onclick = () => setHeld(null); $('sndB').onclick = () => { const on = sound.toggle(); $('sndB').setAttribute('aria-pressed', on); $('sndB').setAttribute('aria-label', on ? 'Sound is on' : 'Sound is off'); };
 const VKEY = KEY + '-voices'; let voicesOn = true; try { voicesOn = localStorage.getItem(VKEY) !== 'off'; } catch { /* no storage */ }
 const drawVoices = () => { sound.setVoices(voicesOn); $('vocB').setAttribute('aria-pressed', voicesOn); $('vocB').setAttribute('aria-label', voicesOn ? 'Voices are on' : 'Voices are off'); };
@@ -349,4 +377,4 @@ function boot() {
   }, 60);
 }
 stage(); boot();
-window.game = { sound, get S() { return S; }, get scene() { return scene; }, touch: id => touch(spots().find(s => s.id === id)), get busy() { return busy; }, get steps() { return steps; }, spots };
+window.game = { sound, get S() { return S; }, get scene() { return scene; }, touch: id => touch(spots().find(s => s.id === id)), get busy() { return busy; }, get steps() { return steps; }, get book() { return book; }, spots };

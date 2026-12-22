@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Immersive Shakespeare</title>
-<meta name="claude:search" content="A point-and-click mystery set at the end of Romeo and Juliet. The player creates a character, explores painted, candlelit rooms in Verona, collects clues, sees ghostly flashbacks of Romeo and Juliet, sneaks past guards, mixes a sleeping draught, works out the duel between Mercutio, Tybalt and Romeo, and explains to the Prince what happened. Lines from the play appear on parchment and are spoken aloud in Italian accents. New text is on a dark panel. Made for phones. An adventure game, detective game or hidden clue game.">
+<meta name="claude:search" content="A point-and-click mystery set at the end of Romeo and Juliet. The player creates a character, explores painted, candlelit rooms in Verona, collects clues, sees ghostly flashbacks of Romeo and Juliet, sneaks past guards, mixes a sleeping draught, works out the duel between Mercutio, Tybalt and Romeo, keeps a detective notebook with clues, people, questions and a theory, and explains to the Prince what happened. Lines from the play appear on parchment and are spoken aloud in Italian accents. New text is on a dark panel. Made for phones. An adventure game, detective game or hidden clue game.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/notebook.css">
 </head>
 <body data-stage="title">
 <canvas id="view" aria-hidden="true"></canvas>
@@ -23,7 +24,7 @@
   <p id="using" hidden><span id="usingT"></span><button id="cancelUse">Put away</button></p>
   <button id="lookB" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Look</button>
   <div id="bag" aria-label="Satchel"></div>
-  <button id="jB" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13v18H5zM9 3v18M12 8h3M12 12h3"/></svg><span>Journal <b id="jn">0</b>/6</span></button>
+  <button id="jB" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13v18H5zM9 3v18M12 8h3M12 12h3"/></svg><span>Notebook <b id="jn">0</b>/6</span></button>
 </div>
 
 <div id="creep" hidden>
@@ -65,7 +66,7 @@
 <section id="end" hidden>
   <canvas id="endFace" width="300" height="300" aria-hidden="true"></canvas>
   <blockquote class="play"><p>Go hence to have more talk of these sad things. Some shall be pardoned, and some punishèd.</p><small>Prince Escalus. Act 5, scene 3</small></blockquote>
-  <h2 id="endName"></h2><p id="endCount"></p><button id="again" class="main">Play again</button>
+  <h2 id="endName"></h2><p id="endTheory"></p><p id="endCount"></p><button id="again" class="main">Play again</button>
 </section>
 
 <div id="pageWrap" hidden><div id="page" role="dialog" aria-modal="true" tabindex="-1"></div></div>

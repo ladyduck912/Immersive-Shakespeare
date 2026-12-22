@@ -220,7 +220,8 @@ export const INTRO = s => [
   ]),
   P('prince', 'Seal up the mouth of {outrage|loud grief} for a while, till we can clear these {ambiguities|puzzles} and know their spring, their head, their true {descent|origin}.', '5.3'),
   act(s => s.set('begun')),
-  G('Find the six things that led here, one after another. Drag to look around, and tap anything that glimmers. Some things will show you ghosts of the days before tonight.')
+  G('Drag to look around, and tap anything that glimmers. Some things will show you ghosts of the days before tonight.'),
+  G('Your notebook keeps the clues, the people and your questions. Link two clues to answer a question, and build your own theory as you go. The Prince will ask for it.')
 ];
 
 /* ===== THE ENDING, played out by the characters =====
@@ -485,3 +486,96 @@ export function hint(s) {
   if (!s.flag('confess')) return 'Go back to the tomb and hold the returned letter out to Friar Laurence.';
   return 'You have the whole chain. Talk to the Prince in the tomb.';
 }
+
+/* ===== THE NOTEBOOK =====
+   js/notebook.js explains the format. `by` says how a clue is found: 'm:' and a memory, 'f:' and a flag, 'p:' and a proof,
+   or the room and spot that was looked at. `trade` clues can only be found by that trade. */
+export const CLUES = {
+  feud: { by: ['f:begun'], name: 'An old hatred', kind: 'what everyone knows', text: 'The Capulets and the Montagues have been fighting for longer than anyone can remember.', play: ['chorus', 'Two households, both alike in {dignity|rank}, in fair Verona, where we lay our scene, from ancient grudge break to new {mutiny|fighting}, where civil blood makes civil hands unclean.', 'Prologue'] },
+  cup: { by: ['tombcup'], name: 'A golden cup', kind: 'found in the tomb', text: 'It held poison. Romeo drank all of it before Juliet woke.', from: 'cup' },
+  ring: { by: ['f:ring'], name: 'A ruby ring', kind: 'found in the tomb', text: 'It was Juliet’s. She sent it to Romeo, and he was wearing it when he died.', from: 'ring' },
+  flowers: { by: ['tombflowers'], name: 'Trodden flowers', kind: 'found in the tomb', text: 'Paris brought them for Juliet. He met Romeo here, and they fought.', from: 'paris' },
+  spade: { by: ['tombmattock'], name: 'A mattock and a spade', kind: 'found in the tomb', text: 'The Watch took them from Friar Laurence, who was outside the tomb in the middle of the night.' },
+  face: { by: ['m:last'], name: 'Juliet’s face', kind: 'seen in a memory', text: 'Romeo thought that she still looked alive, two days after her funeral.', from: 'last' },
+  news: { by: ['m:news'], name: 'Balthasar’s news', kind: 'seen in a memory', text: 'He watched Juliet being buried, then rode to Mantua and told Romeo that she was dead.', from: 'news' },
+  ladder: { by: ['f:chest'], name: 'A ladder of cords', kind: 'found in Juliet’s chamber', text: 'Romeo was meant to climb it on their wedding night. The Nurse brought it to the house.', from: 'cords' },
+  vial: { by: ['f:chest'], name: 'An empty vial', kind: 'found in Juliet’s chamber', text: 'Friar Laurence gave it to Juliet. She drank what was in it.', from: 'vial' },
+  page: { by: ['f:chest'], name: 'A torn page', kind: 'found in Juliet’s chamber', text: 'The corner of a page in the Friar’s writing. It says “two and forty hours”.' },
+  yes: { by: ['m:yes'], name: 'A message for Juliet', kind: 'seen in a memory', text: 'The Nurse went to Romeo, and brought back a time and a place for the wedding.', from: 'yes' },
+  wedding: { by: ['m:wedding'], name: 'A secret wedding', kind: 'seen in a memory', text: 'Friar Laurence married them on Monday afternoon, and told neither family.', from: 'wedding' },
+  insult: { by: ['m:insult'], name: 'An insult', kind: 'seen in a memory', text: 'Tybalt called Romeo a villain in the square. Romeo answered that he loved him.', from: 'insult' },
+  fight: { by: ['p:duel'], name: 'The fight in the square', kind: 'Benvolio’s account', text: 'Tybalt killed Mercutio under Romeo’s arm, and Romeo killed Tybalt for it.', from: 'plague' },
+  exile: { by: ['m:exile'], name: 'The Prince’s sentence', kind: 'seen in a memory', text: 'Romeo was sent away from Verona on the day of his wedding. If he came back, he would die.', from: 'exile' },
+  plan: { by: ['m:plan'], name: 'The Friar’s plan', kind: 'seen in a memory', text: 'Juliet was to seem dead, be carried to the tomb, and wake there. Her father was making her marry Paris.', from: 'plan' },
+  draught: { by: ['p:potion'], name: 'The sleeping draught', kind: 'made in the Friar’s cell', text: 'You mixed it again. It stops the breath and cools the skin, and then it wears off.', from: 'drink' },
+  returned: { by: ['f:box'], name: 'A returned letter', kind: 'found in the strongbox', text: 'It told Romeo the whole plan. It is addressed to Mantua, and it never got there.', from: 'letter' },
+  plague: { by: ['m:stopped'], name: 'A house nailed shut', kind: 'seen in a memory', text: 'Plague officers locked Friar John in, so he could not leave Verona or send anybody else.', from: 'stopped' },
+  morning: { by: ['m:morning'], name: 'The morning they found her', kind: 'seen in a memory', text: 'The Nurse and Capulet both believed that Juliet was dead. Nobody sent for a doctor.', from: 'morning' },
+  hands: { by: ['tombhands'], trade: 'physician', name: 'Two pairs of hands', kind: 'only a physician would know', text: 'His fingertips are blue and hers are not. They did not die in the same way, or at the same time.' },
+  dents: { by: ['cellunder'], trade: 'scribe', name: 'Dents in the paper', kind: 'only a scribe would know', text: 'The Friar pressed the words “two and forty hours” so hard that they went through to the next page.' },
+  steps: { by: ['tombsteps'], trade: 'player', name: 'Marks on the tomb floor', kind: 'only a player would know', text: 'Two men fought here. One of them kept backing away.' }
+};
+export const QUESTIONS = [
+  { id: 'alive', ask: 'Why did Juliet still look alive', pairs: [['face', 'draught'], ['face', 'plan']], answer: 'She was alive. The Friar’s draught had made her seem dead, and it was wearing off when Romeo came.' },
+  { id: 'fooled', ask: 'Why was Romeo so sure that she was dead', pairs: [['news', 'returned'], ['news', 'plague']], answer: 'Balthasar had seen the funeral. The only letter that told the truth never reached Mantua.' },
+  { id: 'mantua', ask: 'Why was Romeo in Mantua at all', pairs: [['fight', 'exile'], ['insult', 'exile']], answer: 'He killed Tybalt for killing Mercutio, and the Prince banished him.' },
+  { id: 'refuse', ask: 'Why would Romeo not fight Tybalt at first', pairs: [['insult', 'wedding'], ['insult', 'yes'], ['insult', 'ring']], answer: 'He had just married Juliet, so Tybalt was his cousin now. He could not tell anybody why.' },
+  { id: 'letter', ask: 'What stopped the Friar’s letter', pairs: [['returned', 'plague']], answer: 'The plague did. Friar John was shut in a house, and nobody dared to carry the letter for him.' },
+  { id: 'helper', ask: 'Who in the house was helping them', pairs: [['ring', 'ladder'], ['ring', 'yes'], ['yes', 'ladder']], answer: 'The Nurse. She carried the messages, the ring and the rope ladder.' },
+  { id: 'hours', ask: 'When was Juliet supposed to wake', pairs: [['page', 'plan'], ['page', 'draught'], ['page', 'vial'], ['dents', 'plan'], ['dents', 'draught']], answer: 'Forty-two hours after she drank it, which was last night.' },
+  { id: 'spade', ask: 'Why was the Friar at a grave with a spade', pairs: [['spade', 'plan'], ['spade', 'draught'], ['spade', 'returned'], ['spade', 'plague']], answer: 'He had come to let Juliet out. He knew that she would wake, and that Romeo had not been told.' },
+  { id: 'secret', ask: 'Why did they keep the wedding a secret', pairs: [['feud', 'wedding'], ['feud', 'yes'], ['feud', 'ring']], answer: 'Because of the hatred between their families. Either house might have killed the other’s child.' },
+  { id: 'first', trade: 'physician', ask: 'Which of them died first', pairs: [['hands', 'cup'], ['hands', 'face']], answer: 'Romeo did, and Juliet by perhaps half an hour. If he had waited that long, they would both be alive.' },
+  { id: 'counted', trade: 'scribe', ask: 'How much did the Friar risk on one letter', pairs: [['dents', 'returned'], ['dents', 'plague']], answer: 'Everything. He knew to the hour when Juliet would wake, and he sent one copy, by one man.' },
+  { id: 'paris', trade: 'player', ask: 'Who started the fight in the tomb', pairs: [['steps', 'flowers']], answer: 'Paris did. Romeo backed away and begged him to leave.' }
+];
+export const KNOWN = {
+  romeo: { name: 'Romeo', role: 'Montague’s only son', facts: [{ c: 'wedding', t: 'He married Juliet in secret on Monday.' }, { c: 'insult', t: 'He would not fight Tybalt, even when he was insulted.' }, { c: 'fight', t: 'He killed Tybalt a few minutes later.' }, { c: 'news', t: 'When he heard that Juliet was dead, he asked nobody else.' }, { c: 'cup', t: 'He brought poison to the tomb and drank it.' }] },
+  juliet: { name: 'Juliet', role: 'A Capulet, not yet fourteen', facts: [{ c: 'yes', t: 'She sent her Nurse to arrange the wedding.' }, { c: 'plan', t: 'She was being made to marry Paris.' }, { c: 'vial', t: 'She drank from the vial alone, without knowing if she would wake.' }, { q: 'alive', t: 'She was asleep when Romeo found her.' }] },
+  friar: { name: 'Friar Laurence', role: 'He married them', facts: [{ c: 'spade', t: 'He was caught at the tomb with a spade.' }, { c: 'wedding', t: 'He told neither family about the wedding.' }, { c: 'plan', t: 'The false death was his idea.' }, { c: 'returned', t: 'He trusted the whole plan to one letter.' }, { q: 'spade', t: 'He came to save her, and he was too late.' }] },
+  nurse: { name: 'The Nurse', role: 'She brought Juliet up', facts: [{ c: 'yes', t: 'She carried messages between them.' }, { c: 'ladder', t: 'She brought the rope ladder.' }, { c: 'morning', t: 'She found Juliet, and really thought that she was dead.' }] },
+  capulet: { name: 'Capulet', role: 'Juliet’s father', facts: [{ c: 'feud', t: 'His family and Romeo’s hate each other.' }, { c: 'plan', t: 'He ordered Juliet to marry Paris that same week.' }, { c: 'morning', t: 'He wept over her on the morning of the wedding.' }] },
+  tybalt: { name: 'Tybalt', role: 'Juliet’s cousin, killed on Monday', facts: [{ c: 'insult', t: 'He came to the square looking for Romeo.' }, { c: 'fight', t: 'He killed Mercutio with a thrust under Romeo’s arm.' }] },
+  mercutio: { name: 'Mercutio', role: 'Romeo’s friend, killed on Monday', facts: [{ c: 'insult', t: 'He could not bear to see Romeo refuse to fight.' }, { c: 'fight', t: 'He cursed both families as he died.' }] },
+  paris: { name: 'Count Paris', role: 'He was going to marry Juliet', facts: [{ c: 'flowers', t: 'He came to the tomb to mourn her, and Romeo killed him there.' }, { q: 'paris', t: 'He was the one who started that fight.' }] },
+  balthasar: { name: 'Balthasar', role: 'Romeo’s servant', facts: [{ c: 'news', t: 'He told Romeo what he had seen. It was not true, but he believed it.' }] },
+  john: { name: 'Friar John', role: 'He was carrying the letter', facts: [{ c: 'plague', t: 'He was locked in a house and could not get out.' }, { c: 'returned', t: 'He brought the letter back. He had not known that it was urgent.' }] },
+  prince: { name: 'Prince Escalus', role: 'He rules Verona', facts: [{ c: 'exile', t: 'He banished Romeo instead of putting him to death.' }] }
+};
+// There is no single culprit. The first three gaps have a true answer (`right`). The last two are for the player to judge.
+// `needs` keeps an option hidden until one of those clues is found.
+export const THEORY = {
+  parts: ['Romeo died because he believed that ', 'belief', '. He believed it because ', 'why', '. Juliet only seemed dead because ', 'how', '. It might all have been stopped if ', 'chance', '. Most of the blame belongs to ', 'blame', '.'],
+  slots: {
+    belief: { ask: 'What did Romeo believe?', right: 'dead', options: {
+      dead: { t: 'Juliet was dead', for: ['news', 'q:fooled'], against: [] },
+      paris: { t: 'Juliet had married Paris', for: ['flowers'], against: [['morning', 'Juliet never married Paris. They found her on the wedding morning.']] },
+      hunted: { t: 'the Prince’s men had found him', for: ['exile'], against: [['cup', 'He brought the poison with him. He had decided long before anyone found him.']] } } },
+    why: { ask: 'Why did he believe it?', right: 'letter', options: {
+      letter: { needs: ['returned', 'plague'], t: 'the Friar’s letter never came', for: ['returned', 'plague', 'q:letter'], against: [] },
+      lied: { t: 'Balthasar lied to him', for: ['news'], against: [['news', 'Balthasar had seen the funeral with his own eyes. He was wrong, but he was not lying.']] },
+      friar: { needs: ['plan'], t: 'the Friar never wrote to him', for: ['spade'], against: [['returned', 'The Friar did write. You have the letter.']] } } },
+    how: { ask: 'Why did Juliet seem dead?', right: 'draught', options: {
+      draught: { needs: ['vial', 'plan'], t: 'she had drunk a sleeping draught', for: ['draught', 'vial', 'q:alive'], against: [] },
+      poison: { t: 'somebody had poisoned her', for: ['vial'], against: [['draught', 'You made it again yourself. It is not a poison.'], ['face', 'She still had colour in her lips.']] },
+      grief: { t: 'she was ill with grief', for: ['morning'], against: [['vial', 'She drank something that night, from a vial that the Friar gave her.']] } } },
+    chance: { ask: 'What could have stopped it?', options: {
+      letter: { needs: ['returned', 'plague'], t: 'the letter had reached Mantua', for: ['returned', 'plague'], against: [] },
+      wait: { needs: ['face'], t: 'Romeo had waited half an hour', for: ['face', 'q:first'], against: [] },
+      truth: { t: 'someone had told the families the truth', for: ['wedding', 'q:secret'], against: [['feud', 'With so much hatred, the truth might only have started another fight.']] },
+      fight: { needs: ['insult', 'fight'], t: 'Romeo had walked away from Tybalt', for: ['fight', 'q:mantua'], against: [['insult', 'He did try to walk away, the first time.']] } } },
+    blame: { ask: 'Who shares most of the blame?', options: {
+      feud: { t: 'both families, for their hatred', for: ['feud', 'q:secret', 'q:refuse'], against: [], end: 'The Prince agreed with you, and blamed himself as well, for looking away.' },
+      friar: { needs: ['plan', 'returned'], t: 'Friar Laurence, for his plan', for: ['plan', 'returned', 'q:counted'], against: [['spade', 'He came to the tomb himself to save her.']], end: 'The Prince pardoned the Friar. The Friar has not pardoned himself.' },
+      capulet: { needs: ['plan'], t: 'Capulet, for forcing the wedding', for: ['plan'], against: [['morning', 'He never knew that she was already married.']], end: 'Capulet did not argue with you.' },
+      tybalt: { needs: ['insult', 'fight'], t: 'Tybalt, for the fight', for: ['insult', 'fight'], against: [['feud', 'He was brought up to hate Montagues, like everybody in his house.']], end: 'Tybalt was already dead, so there was nobody to punish.' },
+      nurse: { needs: ['yes', 'ladder'], t: 'the Nurse, for keeping the secret', for: ['yes', 'ladder', 'q:helper'], against: [['ring', 'She did what Juliet begged her to do.']], end: 'The Nurse only nodded. She had been telling herself the same thing.' },
+      romeo: { t: 'Romeo, for never waiting', for: ['news', 'cup', 'q:first'], against: [['returned', 'Nobody had managed to tell him the truth.']], end: 'Montague looked at the floor when you said it.' },
+      luck: { t: 'nobody, only bad luck', for: ['plague', 'q:letter'], against: [['feud', 'Without the hatred, there would have been no secret, and no letter to lose.']], end: 'The Prince was silent for a while. He did not look as if he believed in luck.' } } }
+  }
+};
+export const OBJECT = { // the Prince's answer when one of the facts is wrong
+  belief: 'The Prince looks at the cup. That is not what made Romeo drink. Look again at what he believed.',
+  why: 'The Prince turns the letter over in his hands. That is not why Romeo was wrong.',
+  how: 'The Prince looks at the bier. That is not why Juliet seemed dead.'
+};

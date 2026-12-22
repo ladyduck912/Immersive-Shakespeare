@@ -42,6 +42,8 @@ button.slot{background:var(--raise)}
 .slot.held{outline:3px solid var(--flame)}
 .slot.new{animation:pop .7s}
 @keyframes pop{30%{transform:scale(1.25) rotate(-6deg)}}
+#jB{position:relative}#jB.news::after{content:"";position:absolute;top:4px;right:16px;width:12px;height:12px;border-radius:50%;background:var(--flame)}
+#page header h2{margin-right:auto}
 #using{position:absolute;bottom:100%;left:0;right:0;background:var(--flame);color:var(--ink);font-weight:500;display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 14px}
 #using button{text-decoration:underline;font-weight:700;flex:none}
 
