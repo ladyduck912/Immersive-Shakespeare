@@ -247,7 +247,7 @@ function square(g) {
   for (let i = 0; i < 80; i++) oval(g, '#e9efe0', r() * 1700, r() * 260, r() < .15 ? 2.4 : 1.2);
   oval(g, '#e3ead2', 250, 150, 50); oval(g, '#c6d2be', 268, 140, 10);
   // a tall bell tower, then houses round the square
-  box(g, '#8a5a48', 330, 60, 110, 742); box(g, '#5f3a36', 412, 60, 28, 742); for (let y = 90; y < 640; y += 62) box(g, '#c9a184', 330, y, 110, 9); path(g, '#c9a184', 'M320 60h130v-14h-130z'); path(g, '#4b2f30', 'M352 190v-62a33 33 0 0 1 66 0v62z'); path(g, '#6d3a30', 'M326 46L385-30L444 46z');
+  box(g, '#8a5a48', 330, 60, 110, 742); box(g, '#5f3a36', 412, 60, 28, 742); box(g, '#5f3a36', 440, 560, 8, 242); for (let y = 90; y < 640; y += 62) box(g, '#c9a184', 330, y, 110, 9); path(g, '#c9a184', 'M320 60h130v-14h-130z'); path(g, '#4b2f30', 'M352 190v-62a33 33 0 0 1 66 0v62z'); path(g, '#6d3a30', 'M326 46L385-30L444 46z');
   const house = (x, w, y, c, roof) => { box(g, c, x, y, w, 800 - y); g.globalAlpha = .3; box(g, '#24101c', x + w * .76, y, w * .24, 800 - y); g.globalAlpha = 1; path(g, roof, `M${x - 14} ${y + 8}l22-44h${w - 16}l22 44z`); for (let i = 0; i < w / 26; i++) { g.globalAlpha = .35; line(g, '#2a1218', 3, `M${x + 6 + i * 26} ${y - 34}l${(i - w / 52) * 1.4} 40`); } g.globalAlpha = 1;
     for (let a = x + 32; a < x + w - 44; a += 76) for (let b = y + 40; b < 520; b += 112) { path(g, '#d9bd9a', `M${a - 7} ${b + 74}V${b + 18}a24 24 0 0 1 48 0v56z`); const on = r() > .82; path(g, on ? '#eebb62' : '#2c2028', `M${a} ${b + 68}V${b + 20}a17 17 0 0 1 34 0v48z`); if (on) for (let k = -3; k < 6; k++) { g.save(); g.clip(new Path2D(`M${a} ${b + 68}V${b + 20}a17 17 0 0 1 34 0v48z`)); line(g, '#6d4430', 1.8, `M${a + k * 9} ${b}l40 70M${a + k * 9 + 30} ${b}l-40 70`); g.restore(); } } };
   house(-20, 230, 250, '#a5644c', '#7a4034'); house(200, 160, 330, '#b98660', '#81483a'); house(446, 240, 220, '#b0785a', '#7a4034'); house(676, 200, 300, '#94543f', '#6d3a30'); house(866, 250, 200, '#bd9068', '#81483a'); house(1106, 220, 290, '#a66a50', '#7a4034'); house(1316, 400, 170, '#8f5442', '#6d3a30');
@@ -287,7 +287,7 @@ function square(g) {
 function torch(g, x, y) { path(g, '#6b4228', `M${x - 8} ${y}h16l-5 104h-6z`); path(g, '#a9713e', `M${x - 8} ${y}h6l1 104h-2z`); path(g, '#2a1a16', `M${x - 13} ${y - 8}h26l-4 24h-18z`); line(g, '#2a2024', 6, `M${x - 16} ${y + 46}h32`); }
 function hall(g) {   // the Capulet feast
   const r = random(71);
-  box(g, '#5e2430', 0, 0, 1700, 800);
+  box(g, '#5e2430', 0, 0, 1700, 808);
   for (let i = 0; i < 10; i++) { box(g, '#43201c', i * 190, 0, 46, 96); box(g, '#6d3a2a', i * 190, 0, 12, 96); } box(g, '#43201c', 0, 92, 1700, 26); box(g, '#8d5a38', 0, 92, 1700, 6);
   for (const x of [250, 850, 1450]) { path(g, '#b79a78', `M${x - 190} 800V430C${x - 190} 180 ${x + 190} 180 ${x + 190} 430V800z`); path(g, fade(g, 0, 240, 0, 800, '#2a1524', '#7c3a34'), `M${x - 158} 800V430C${x - 158} 222 ${x + 158} 222 ${x + 158} 430V800z`); line(g, '#dcc19a', 5, `M${x - 178} 790V430C${x - 178} 196 ${x + 178} 196 ${x + 178} 430`); }
   for (const x of [550, 1150]) { path(g, '#2f4a5c', `M${x - 74} 210h148v400l-37 34l-37-34l-37 34l-37-34z`); path(g, '#4a6c7c', `M${x - 74} 210h30v434l-30-34z`); path(g, '#d1a558', `M${x - 34} 330h68v50q0 44-34 62q-34-18-34-62z`); path(g, '#8e2f3c', `M${x - 24} 340h48v40q0 34-24 48q-24-14-24-48z`); path(g, '#d1ab62', `M${x - 18} 384q2-26 18-26t18 26h7v7h-50v-7z`); line(g, '#d1ab62', 4, `M${x - 12} 402h24`); line(g, '#d1a558', 7, `M${x - 90} 206h180`); }
