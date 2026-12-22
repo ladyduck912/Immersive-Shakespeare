@@ -19,6 +19,7 @@ export function wake() {
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = on ? .8 : 0; out.connect(ctx.destination); lute = ctx.createGain(); lute.connect(out); ctx.resume()?.catch?.(() => {}); timer = setTimeout(phrase, 600); } catch { ctx = null; }
 }
 export const chime = () => { if (ctx) [294, 440, 587].forEach((f, i) => pluck(f, i * .09, .22)); };
+export const dream = () => { if (ctx) [587, 494, 440, 330, 294].forEach((f, i) => pluck(f, i * .16, .16)); };
 export const thud = () => { if (ctx) pluck(73, 0, .4); };
 export const click = () => { if (ctx) pluck(880, 0, .05); };
 export function toggle() { on = !on; wake(); if (ctx) out.gain.value = on ? .8 : 0; return on; }

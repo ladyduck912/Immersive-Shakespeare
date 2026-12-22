@@ -1,17 +1,17 @@
 // The game itself: taps, conversations, the satchel, the puzzles, the character creator and saving.
-import { createScene } from './scene.js';
+import { createScene, GHOSTS } from './scene.js';
 import { paintPortrait } from './art.js';
 import * as sound from './sound.js';
-import { ROOMS, PEOPLE, ITEMS, PROOF, ORDER, CALLINGS, PLACES, TALK, PROLOGUE, INTRO, WRONG_USE, SNEAK, HERBS, DRAUGHT, DRAUGHT_WRONG, DRAUGHT_DONE, finale, hint, G } from './story.js';
+import { ROOMS, PEOPLE, ITEMS, PROOF, ORDER, CALLINGS, PLACES, MEMORIES, WHEN, TALK, PROLOGUE, INTRO, WRONG_USE, SNEAK, HERBS, DRAUGHT, DRAUGHT_WRONG, DRAUGHT_DONE, DUEL, DUEL_DONE, finale, hint, G } from './story.js';
 
 const $ = id => document.getElementById(id), KEY = 'immersive-shakespeare-1';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let S = null, scene = null, held = null, steps = [], after = null, busy = false;
 
 /* ---------- saving ---------- */
-const fresh = () => ({ name: '', calling: 'scribe', look: { skin: '#c68a62', hair: '#3a2118', style: 'curls', cloak: '#2f5d50', hat: '', beard: '' }, stage: 'make', room: 'tomb', flags: {}, items: [], proof: [], seen: [], lines: [] });
+const fresh = () => ({ name: '', calling: 'scribe', look: { skin: '#c68a62', hair: '#3a2118', style: 'curls', cloak: '#2f5d50', hat: '', beard: '' }, stage: 'make', room: 'tomb', flags: {}, items: [], proof: [], seen: [], lines: [], recalled: [], asked: [] });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
-const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.look ? { ...fresh(), ...d } : null; } catch { return null; } };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (!d?.look) return null; if (d.flags?.nurse) d.flags.openSquare = 1; /* saved before the square was added */ return { ...fresh(), ...d }; } catch { return null; } };
 
 // what the story file can see and do
 const api = {
@@ -19,10 +19,11 @@ const api = {
   flag: k => !!S.flags[k], set: k => { S.flags[k] = 1; }, has: k => S.items.includes(k), proved: k => S.proof.includes(k),
   give(k) { if (!S.items.includes(k)) S.items.push(k); sound.chime(); toast(`Added to your satchel: ${ITEMS[k].name}`); drawBag(k); },
   take(k) { S.items = S.items.filter(i => i !== k); drawBag(); },
-  prove(k) { if (S.proof.includes(k)) return; S.proof.push(k); sound.chime(); toast(`Journal: ${PROOF[k].name} (${S.proof.length} of 5)`); $('jn').textContent = S.proof.length; },
+  prove(k) { if (S.proof.includes(k)) return; S.proof.push(k); sound.chime(); toast(`Journal: ${PROOF[k].name} (${S.proof.length} of ${ORDER.length})`); $('jn').textContent = S.proof.length; },
   open(room) { if (S.flags[PLACES[room]]) return; S.flags[PLACES[room]] = 1; setTimeout(() => { sound.chime(); toast(`New on your map: ${ROOMS[room].name}`); $('mapB').classList.add('news'); }, 900); },
-  ready: () => S.proof.length === 5 && !!S.flags.confess,
-  hint() { steps.unshift(G(hint(api))); }, map: () => { after = openMap; }, lock: () => { after = openLock; }, mix: () => { after = openMix; }, chain: () => { after = openChain; }, finish: () => { after = ending; }
+  recalled: k => S.recalled.includes(k),
+  ready: () => S.proof.length === ORDER.length && !!S.flags.confess,
+  hint() { steps.unshift(G(hint(api))); }, map: () => { after = openMap; }, lock: () => { after = openLock; }, mix: () => { after = openMix; }, chain: () => { after = openChain; }, duel: () => { after = openDuel; }, finish: () => { after = ending; }
 };
 
 /* ---------- the talking panel ---------- */
@@ -40,8 +41,8 @@ function rich(node, text) {
 const plain = t => t.replace(/\{([^|}]+)\|[^}]+\}/g, '$1');
 const cite = ref => ref === 'Prologue' ? 'Prologue' : `Act ${ref.split('.')[0]}, scene ${ref.split('.')[1]}`;
 function show(s) {
-  const p = $('talk'); p.className = 'sheet ' + (s.ref ? 'play' : 'game'); p.hidden = false; p.scrollTop = 0;
-  $('src').textContent = s.ref ? `From the play. ${cite(s.ref)}` : 'Written for this game';
+  const p = $('talk'); p.className = 'sheet ' + (s.ref ? 'play' : 'game'); if (memory) scene.watchCast(s.who); else if (staged && s.who && !holdView) scene.watch([s.who]); p.hidden = false; p.scrollTop = 0;
+  $('src').textContent = s.ref ? `${memory ? 'From the play' : 'Tonight. From the play'}. ${cite(s.ref)}` : s.trade ? `Only a ${CALLINGS[S.calling].name.toLowerCase()} would know` : 'Written for this game'; p.classList.toggle('trade', !!s.trade);
   const me = s.who === 'me'; $('who').textContent = me ? S.name : s.who ? PEOPLE[s.who].name : ''; $('who').hidden = !s.who;
   const line = plain(s.t), voiced = !me && !!s.ref && sound.hasVoice(s.who, line); $('again2').hidden = !voiced; $('again2').onclick = () => sound.speak(s.who, line, true); if (voiced) sound.speak(s.who, line); else sound.hush();
   $('face').hidden = !me; rich($('text'), s.t); $('gloss').hidden = true; $('opts').textContent = ''; $('next').hidden = false;
@@ -51,30 +52,69 @@ function next() {
   while (steps.length) {
     const s = steps.shift();
     if (s.run) { s.run(api); save(); continue; }
-    if (s.ask) return choices(s.ask);
-    if (steps[0]?.ask) { show(s); return choices(steps.shift().ask); }
+    if (s.see) return enterMemory(s.see);
+    if (s.leave) return leaveMemory();
+    if (s.bring || s.move || s.light || s.look) { act(s); if (s.bring || s.move) return; continue; }
+    if (s.tap) return cue(s);
+    if (s.ask) { const list = open(s); if (!list.length) continue; return choices(s, list); }
+    if (steps[0]?.ask) { const list = open(steps[0]); if (list.length) { show(s); return choices(steps.shift(), list); } }
     return show(s);
   }
   endTalk();
 }
-function choices(list) {
+/* ---------- memories ---------- */
+let memory = null, spotNow = null;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function mist(title, sub, swap, hold, ghosts) {
+  const v = $('mist'); v.classList.toggle('ghostly', !!ghosts); $('talk').hidden = true; sound.hush(); $('mistT').textContent = title; $('mistS').textContent = sub; v.classList.add('on'); await pause(ghosts ? 60 : 480); swap(); await pause(hold); v.classList.remove('on'); await pause(260);
+}
+async function enterMemory(id) {
+  const m = MEMORIES[id]; steps = [...m.say, { leave: 1 }, ...steps]; m.say.forEach(s => s.ref && sound.ready(s.who, plain(s.t))); if (!S.recalled.includes(id)) S.recalled.push(id); sound.dream();
+  await mist(m.when, m.where, () => { memory = m; const ghosts = scene.enterMemory(m); document.body.classList.add('dreaming'); document.body.classList.toggle('ghosts', ghosts); $('ribbonT').textContent = `Memory: ${m.when}`; }, 1500, GHOSTS && m.place === S.room);
+  next();
+}
+async function leaveMemory() {
+  const back = () => { memory = null; document.body.classList.remove('dreaming', 'ghosts'); scene.leaveMemory(S.room); refresh(); if (spotNow) scene.lookAt(spotNow); };
+  if (document.body.classList.contains('ghosts')) { $('talk').hidden = true; sound.hush(); back(); await pause(500); } else await mist('Tonight', ROOMS[S.room].name, back, 550);
+  if (steps[0]?.ask && open(steps[0]).length) steps.unshift(G('What else do you want to ask?'));
+  next();
+}
+$('ribbonB').onclick = () => { if (!memory || $('talk').hidden) return; const i = steps.findIndex(s => s.leave); steps = steps.slice(i); next(); };
+
+// Questions already asked are not offered again.
+const open = s => s.once ? s.ask : s.ask.filter(o => !S.asked.includes(o.t));
+function choices(step, list) {
   $('talk').hidden = false; $('next').hidden = true; $('opts').textContent = '';
   for (const o of list) {
     const b = el('button', o.ref ? 'opt play' : 'opt game'); b.append(el('span', '', plain(o.t)));
-    if (o.ref) b.append(el('small', '', `From the play. ${cite(o.ref)}`));
-    b.onclick = () => { sound.click(); steps = [...o.then, ...steps]; if (/^(Go out|Stay|Set out|Not yet|Where should|Mix|Leave it)/.test(o.t)) return next(); show({ who: 'me', t: o.t, ref: o.ref }); };
+    if (o.ref) b.append(el('small', '', `From the play. ${cite(o.ref)}`)); else if (o.trade) b.append(el('small', '', `Because you are a ${CALLINGS[S.calling].name.toLowerCase()}`));
+    b.onclick = () => { sound.click(); if (step.once) { steps = [...o.then, ...steps]; return next(); } S.asked.push(o.t); steps = [...o.then, ...(list.length > 1 ? [step] : []), ...steps]; show({ who: 'me', t: o.t, ref: o.ref }); };
     $('opts').append(b);
   }
 }
-function run(list, spot, done) { steps = [...list]; list.forEach(s => s.ref && sound.ready(s.who, plain(s.t))); after = done || null; busy = true; $('talk').hidden = false; document.body.classList.add('talking'); if (spot) scene.lookAt(spot); setHeld(null); next(); if (!$('talk').hidden) $('talk').focus({ preventScroll: true }); }
+function run(list, spot, done) { steps = [...list]; list.forEach(s => s.ref && sound.ready(s.who, plain(s.t))); spotNow = spot || null; after = done || null; busy = true; $('talk').hidden = false; document.body.classList.add('talking'); if (spot) scene.lookAt(spot); setHeld(null); next(); if (!$('talk').hidden) $('talk').focus({ preventScroll: true }); }
 function endTalk() {
   sound.hush();
-  $('talk').hidden = true; busy = false; document.body.classList.remove('talking'); scene.release(); refresh(); save();
+  $('talk').hidden = true; busy = false; staged = false; document.body.classList.remove('talking'); scene.release(); refresh(); save();
   if (after) { const f = after; after = null; f(); }
 }
 
+/* ---------- acting out the ending ---------- */
+let staged = false, holdView = false;
+async function act(s) {
+  staged = true; holdView = !!s.stay; if (s.hide) scene.hide(s.hide); if (s.light) scene.light(s.light);
+  if (s.bring) scene.bring(s.bring, s.add); if (s.move) scene.move(s.move); if (s.look) scene.watch([].concat(s.look));
+  if (!s.bring && !s.move) return;
+  $('talk').hidden = true; for (let i = 0; i < 14; i++) { await pause(200); if (i > 5 && scene.still()) break; } next();
+}
+// Wait for the player to tap one of the people on stage.
+let cued = null;
+function cue(s) { $('talk').hidden = true; sound.hush(); cued = s; $('cue').textContent = s.t; $('cue').hidden = false; scene.watch([s.tap]); $('cue').focus({ preventScroll: true }); }
+$('cue').onclick = () => { if (!cued) return; cued = null; $('cue').hidden = true; sound.chime(); next(); };
+
 /* ---------- the room ---------- */
-const spots = () => ROOMS[S.room].spots.filter(s => !s.gone?.(api));
+const forMe = s => !s.trade || s.trade === S.calling;   // some things are only seen by one trade
+const spots = () => ROOMS[S.room].spots.filter(s => forMe(s) && !s.gone?.(api));
 function refresh() {
   if (!S || S.stage !== 'play') return;
   scene.setGlints(spots().map(spot => ({ spot, seen: S.seen.includes(S.room + spot.id) })));
@@ -95,7 +135,7 @@ function goRoom(id) {
   closeAll(); $('veil').textContent = ROOMS[id].name; $('veil').classList.add('on');
   setTimeout(() => { arrive(id); save(); setTimeout(() => $('veil').classList.remove('on'), 350); }, 420);
 }
-function arrive(id) { S.room = id; scene.setRoom(id); setHeld(null); $('creep').hidden = id !== 'orchard'; $('dock').hidden = id === 'orchard'; refresh(); if (id === 'orchard') startSneak(); }
+function arrive(id) { S.room = id; $('ruse').hidden = id !== 'orchard' || S.calling !== 'player'; scene.setRoom(id); setHeld(null); $('creep').hidden = id !== 'orchard'; $('dock').hidden = id === 'orchard'; refresh(); if (id === 'orchard') startSneak(); }
 
 /* ---------- the orchard ---------- */
 let watching;
@@ -103,7 +143,7 @@ function startSneak() {
   clearInterval(watching);
   watching = setInterval(() => { // say when it is safe to go
     if (S?.room !== 'orchard' || !scene.sneak) return clearInterval(watching); if (busy) return;
-    const s = scene.sneak, go = scene.clear, last = s.at === 5; $('fwd').classList.toggle('go', go);
+    const s = scene.sneak, go = scene.clear, last = s.at === 5; $('fwd').classList.toggle('safe', go);
     $('creepT').textContent = s.to !== s.at ? 'Running…' : go ? (last ? 'Clear. Run to the ladder!' : 'Clear. Run!') : last ? 'Wait. The ladder is next.' : 'Wait for the lantern.';
   }, 90);
   let caught = 0; $('skip').hidden = true;
@@ -112,6 +152,8 @@ function startSneak() {
   scene.startSneak(S.look, 0, { home, caught() { sound.thud(); caught++; if (caught >= 2) $('skip').hidden = false; run(SNEAK.caught[(caught - 1) % 2], null, go); } });
   scene.pauseSneak(); run(SNEAK.before, null, go); $('skip').onclick = () => { if (!busy) { scene.pauseSneak(); home(); } };
 }
+let ruseAt = 0;
+$('ruse').onclick = () => { if (busy) return; if (performance.now() < ruseAt) return toast('They have just heard that. Give it a moment.'); if (scene.throwVoice()) { ruseAt = performance.now() + 9000; sound.thud(); toast('“Who goes there?” He turns away to look.'); } };
 $('fwd').onclick = () => { if (!busy) scene.stepTo(1); }; $('bck').onclick = () => { if (!busy) scene.stepTo(-1); }; $('leave').onclick = () => { if (!busy) goRoom('tomb'); };
 let press = null;
 const cv = $('view');
@@ -129,6 +171,7 @@ const lift = e => {
 // Act on the click, not on the finger lifting. Otherwise the same tap also lands on the panel it has just opened.
 let tapped = false;
 cv.addEventListener('click', e => {
+  if (cued) { const b = cv.getBoundingClientRect(), [x, y] = scene.toRoom(e.clientX - b.left, e.clientY - b.top), r = scene.actorRect(cued.tap); if (x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]) $('cue').onclick(); return; }
   if (!tapped || busy) return; tapped = false;
   const b = cv.getBoundingClientRect(), [x, y] = scene.toRoom(e.clientX - b.left, e.clientY - b.top);
   if (S.room === 'orchard') { scene.tapped(x); return; }
@@ -154,7 +197,7 @@ function openItem(k) {
 }
 
 /* ---------- pop-up pages ---------- */
-function quote(who, t, ref) { const q = el('blockquote', 'play'); const p = el('p'); p.textContent = plain(t); q.append(p, el('small', '', `${PEOPLE[who].name}. ${cite(ref)}`)); if (sound.hasVoice(who, plain(t))) { const b = el('button', 'hear', 'Hear it'); b.type = 'button'; b.onclick = () => sound.speak(who, plain(t), true); q.append(b); } return q; }
+function quote(who, t, ref) { const q = el('blockquote', 'play'); const p = el('p'); p.textContent = plain(t); q.append(p, el('small', '', `${PEOPLE[who].name}${WHEN[ref] ? ', ' + WHEN[ref] : ''}. ${cite(ref)}`)); if (sound.hasVoice(who, plain(t))) { const b = el('button', 'hear', 'Hear it'); b.type = 'button'; b.onclick = () => sound.speak(who, plain(t), true); q.append(b); } return q; }
 let opener = null;
 function dialog(title) { opener = document.activeElement; const d = $('page'); d.textContent = ''; const h = el('header'), x = el('button', 'x', 'Close'); x.onclick = closeAll; h.append(el('h2', '', title), x); d.append(h); $('pageWrap').hidden = false; d.scrollTop = 0; d.focus({ preventScroll: true }); return d; }
 function closeAll() { if ($('pageWrap').hidden) return; sound.hush(); $('pageWrap').hidden = true; opener?.focus?.({ preventScroll: true }); }
@@ -164,15 +207,20 @@ $('pageWrap').onclick = e => { if (backdrop && e.target === $('pageWrap')) close
 function openMap() {
   if (busy) return; $('mapB').classList.remove('news'); const d = dialog('Verona'), m = el('div', 'map');
   m.innerHTML = '<svg viewBox="0 0 320 300" aria-hidden="true"><rect width="320" height="300" fill="#e6d3a8"/><path d="M-10 70C70 20 90 130 150 120S210 20 260 60S300 190 200 210S90 220 60 310" fill="none" stroke="#7fa09a" stroke-width="26"/><path d="M-10 70C70 20 90 130 150 120S210 20 260 60S300 190 200 210S90 220 60 310" fill="none" stroke="#a9c0b0" stroke-width="10"/><g fill="#b5583f" stroke="#6b3527" stroke-width="2">' + [[30, 130], [58, 150], [92, 168], [40, 190], [120, 156], [170, 150], [196, 128], [226, 150], [160, 180], [205, 172], [250, 110], [120, 40], [170, 60], [200, 36], [110, 258], [160, 250], [210, 256], [280, 240]].map(([x, y]) => `<path d="M${x} ${y}l13-12 13 12v14h-26z"/>`).join('') + '</g><path d="M150 138l0-34 8-12 8 12v34z" fill="#8a4a38" stroke="#6b3527" stroke-width="2"/></svg>';
-  for (const [id, x, y] of [['tomb', 78, 20], ['cell', 24, 40], ['chamber', 62, 76]]) { if (PLACES[id] && !S.flags[PLACES[id]]) continue; const b = el('button', 'pin' + (id === S.room ? ' here' : ''), ROOMS[id].name); b.style.left = x + '%'; b.style.top = y + '%'; if (id === S.room) b.append(el('small', '', 'You are here')); b.onclick = () => id === S.room ? closeAll() : goRoom(id === 'chamber' && !S.flags.orchard ? 'orchard' : id); m.append(b); }
+  for (const [id, x, y] of [['tomb', 78, 20], ['cell', 24, 40], ['chamber', 66, 78], ['square', 50, 55]]) { if (PLACES[id] && !S.flags[PLACES[id]]) continue; const b = el('button', 'pin' + (id === S.room ? ' here' : ''), ROOMS[id].name); b.style.left = x + '%'; b.style.top = y + '%'; if (id === S.room) b.append(el('small', '', 'You are here')); b.onclick = () => id === S.room ? closeAll() : goRoom(id === 'chamber' && !S.flags.orchard ? 'orchard' : id); m.append(b); }
   d.append(m); if (Object.values(PLACES).some(f => f && !S.flags[f])) d.append(el('p', 'hint', 'More of Verona opens as you learn more.'));
 }
 function openJournal() {
   if (busy) return; const d = dialog(`${S.name}’s journal`);
-  d.append(el('p', 'lead', 'Juliet was buried two days ago, and died last night. Five things led to it.'));
+  d.append(el('p', 'lead', 'Juliet was buried two days ago, and died last night. Six things led to it.'));
   const ol = el('ol', 'proof');
   const found = ORDER.filter(k => S.proof.includes(k)); [...S.proof].forEach(k => { const li = el('li'); li.append(el('h3', '', PROOF[k].name), el('p', '', PROOF[k].text), quote(...PROOF[k].play)); ol.append(li); });
-  for (let i = found.length; i < 5; i++) ol.append(el('li', 'blank', 'Still to find')); d.append(ol);
+  for (let i = found.length; i < ORDER.length; i++) ol.append(el('li', 'blank', 'Still to find')); d.append(ol);
+  const all = Object.keys(MEMORIES).sort((a, b) => MEMORIES[a].at - MEMORIES[b].at), had = all.filter(k => S.recalled.includes(k));
+  d.append(el('h3', 'part', 'What you have seen'), el('p', '', had.length ? `${had.length} of ${all.length} memories, in the order they happened. Tap one to see it again.` : 'Touch things that mattered to someone, and their memories will be kept here.'));
+  const line = el('ol', 'days'); let day = '';
+  for (const k of had) { const m = MEMORIES[k], name = m.when.match(/^\w+/)[0], li = el('li'), b = el('button', '', m.title); if (name !== day) { li.append(el('b', '', name)); day = name; } b.append(el('small', '', m.when)); b.onclick = () => { closeAll(); run([{ see: k }], null); }; li.append(b); line.append(li); }
+  d.append(line);
   const h = el('button', 'main', 'Give me a hint'), t = el('p', 'hint'); h.onclick = () => { t.textContent = hint(api); }; d.append(h, t);
   const k = el('div', 'keyrow'); k.append(el('p', 'play', 'Words on parchment are Shakespeare’s, from the play. Some speeches are shortened.'), el('p', 'game', 'Words on the dark panel were written for this game.')); d.append(k);
   const r = el('button', 'quiet', 'Start again from the beginning'); r.onclick = () => { if (r.dataset.sure) restart(); else { r.dataset.sure = 1; r.textContent = 'Tap again to erase your progress'; } }; d.append(r);
@@ -182,9 +230,9 @@ function openLock() {
   const row = el('div', 'dials'), msg = el('p', 'hint');
   n.forEach((_, i) => { const w = el('div', 'dial'), v = el('output', '', '0'), turn = by => () => { n[i] = (n[i] + by + 10) % 10; v.textContent = n[i]; sound.click(); }; const u = el('button', '', '▲'), q = el('button', '', '▼'); u.setAttribute('aria-label', `Wheel ${i + 1} up`); q.setAttribute('aria-label', `Wheel ${i + 1} down`); u.onclick = turn(1); q.onclick = turn(-1); w.append(u, v, q); row.append(w); });
   const b = el('button', 'main', 'Try the lid'); b.onclick = () => {
-    if (n[0] !== 4 || n[1] !== 2) { sound.thud(); msg.textContent = S.items.includes('page') ? 'It holds. Your torn page may have the number.' : S.flags.herbal ? 'It holds. The number must be on the piece torn from the book.' : 'It holds. The Friar must have written the number down somewhere.'; return; }
+    if (n[0] !== 4 || n[1] !== 2) { sound.thud(); msg.textContent = S.items.includes('page') ? 'It holds. Your torn page may have the number.' : S.flags.number ? 'It holds. You read the number on the page underneath, in the Friar’s own hand.' : S.flags.herbal ? 'It holds. The number must be on the piece torn from the book.' : 'It holds. The Friar must have written the number down somewhere.'; return; }
     closeAll(); S.flags.box = 1;
-    run([G('Forty-two. The lid lifts. Inside is one letter, sealed, addressed to Romeo in Mantua, and grubby from being carried about by someone who never got there.'), { who: 'friar', t: 'In the {meantime|meanwhile}, {against|by the time} thou shalt awake, shall Romeo by my letters know our {drift|plan}, and hither shall he come.', ref: '4.1' }, G('That was the plan. Romeo would have known she was only sleeping. He never read it.'), { run: s => { s.give('letter'); s.prove('letter'); } }], ROOMS.cell.spots.find(s => s.id === 'box'));
+    run([G('Forty-two. The lid lifts. Inside is one letter, sealed, addressed to Romeo in Mantua, and grubby from being carried about by someone who never got there.'), { see: 'letter' }, G('That was the plan. Romeo would have known she was only sleeping. He never read it.'), { run: s => { s.give('letter'); s.prove('letter'); } }], ROOMS.cell.spots.find(s => s.id === 'box'));
   };
   d.append(row, b, msg);
 }
@@ -203,27 +251,46 @@ function openMix() {
   bowl.onpointermove = e => { if (!last) return; const p = at(e), move = Math.hypot(p[0] - last[0], p[1] - last[1]); last = p; pestle.setAttribute('transform', `translate(${Math.max(-62, Math.min(62, (p[0] / p[2] - .5) * 220))} ${Math.max(-8, Math.min(8, (p[1] - 60) / 6))})`); grind(move / 900); };
   for (const k of ['fire', 'lily', 'poppy', 'wolf', 'dawn', 'still']) { const [name, does, c] = HERBS[k], b = el('button'); b.dataset.k = k; const s = el('i'); s.style.background = c; const t = el('span'); t.append(el('b', '', name), does); b.append(s, t);
     b.onclick = () => { if (ready) { msg.textContent = 'Grind this one in first.'; return; }
-      if (k !== DRAUGHT[step][0]) { sound.thud(); mix.style.fill = '#1a1216'; said.textContent = ''; said.append(quote('friar', DRAUGHT_WRONG.t, DRAUGHT_WRONG.ref)); sound.speak('friar', plain(DRAUGHT_WRONG.t)); msg.textContent = 'The bowl turns black. You pour that away.'; setTimeout(() => { if (!ready && said.isConnected) { mix.style.fill = colour; draw(); } }, 2600); return; }
+      if (k !== DRAUGHT[step][0]) { sound.thud(); if (S.calling === 'physician') { msg.textContent = `You smell it before it goes in, and put it back. ${does}. That is not what this line says.`; return; } mix.style.fill = '#1a1216'; said.textContent = ''; said.append(quote('friar', DRAUGHT_WRONG.t, DRAUGHT_WRONG.ref)); sound.speak('friar', plain(DRAUGHT_WRONG.t)); msg.textContent = 'The bowl turns black. You pour that away.'; setTimeout(() => { if (!ready && said.isConnected) { mix.style.fill = colour; draw(); } }, 2600); return; }
       sound.click(); colour = c; mix.style.fill = c; ready = true; button.hidden = false; msg.textContent = 'Now grind it. Stir the bowl with your finger, or tap Grind.'; draw(); }; jars.append(b); }
   d.append(said, bowl, button, msg, jars); draw();
 }
 function openChain() {
-  const d = dialog('Their true descent'), pick = []; d.append(el('p', '', 'What happened first? Tap the five links in the order they happened.'));
-  const list = el('div', 'chain'), msg = el('p', 'hint'), mix = ['news', 'poison', 'marriage', 'letter', 'potion'];
+  const d = dialog('Their true descent'), pick = []; d.append(el('p', '', 'What happened first? Tap the six links in the order they happened.'));
+  const list = el('div', 'chain'), msg = el('p', 'hint'), mix = ['news', 'poison', 'duel', 'marriage', 'letter', 'potion'];
   const draw = () => list.querySelectorAll('button').forEach(b => { const i = pick.indexOf(b.dataset.k); b.firstChild.textContent = i < 0 ? '' : i + 1; b.classList.toggle('on', i >= 0); b.setAttribute('aria-pressed', i >= 0); });
   for (const k of mix) { const b = el('button'); b.dataset.k = k; b.append(el('i'), el('span', '', PROOF[k].name)); b.onclick = () => { const i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else pick.push(k); sound.click(); msg.textContent = ''; draw(); }; list.append(b); }
   const b = el('button', 'main', 'Tell the Prince'); b.onclick = () => {
-    if (pick.length < 5) { msg.textContent = 'Choose all five first.'; return; }
+    if (pick.length < ORDER.length) { msg.textContent = 'Choose all six first.'; return; }
     const right = pick.filter((k, i) => k === ORDER[i]).length;
-    if (right < 5) { sound.thud(); msg.textContent = `The Prince frowns. ${right === 0 ? 'None of them is' : right === 1 ? 'One is' : right + ' are'} in the right place. Tap a link to take it back.`; return; }
+    if (right < ORDER.length) { sound.thud(); msg.textContent = `The Prince frowns. ${right === 0 ? 'None of them is' : right === 1 ? 'One is' : right + ' are'} in the right place. Tap a link to take it back.`; return; }
     closeAll(); sound.chime(); run(finale(api), ROOMS.tomb.spots[0]);
   };
   d.append(list, b, msg); draw();
 }
+/* The fight in the square. Benvolio says a line, and the player picks what it describes. The ghosts act out whatever is picked. */
+function openDuel() {
+  const d = $('duel'), wall = ROOMS.square; let step = 0, trying = false; busy = true; d.hidden = false; document.body.classList.add('talking', 'dreaming', 'ghosts', 'duelling');
+  const people = ['mercutio', 'romeo', 'tybalt'], stand = { mercutio: 580, romeo: 780, tybalt: 980 };
+  scene.dim(true); scene.bring(people.map(who => ({ who, x: stand[who], ghost: 1, size: .8 }))); scene.watch(people, .62); sound.dream(); DUEL.lines.forEach(l => sound.ready('benvolio', plain(l[1])));
+  d.textContent = ''; const head = el('header'), x = el('button', 'x', 'Stop for now'), said = el('div'), list = el('div', 'acts'), msg = el('p', 'hint', 'Tap what his words describe, and watch.');
+  head.append(el('h2', '', 'What did he see?'), x); d.append(head, said, list, msg);
+  const leave = () => { d.hidden = true; sound.hush(); document.body.classList.remove('talking', 'dreaming', 'ghosts', 'duelling'); scene.clearCast(); scene.dim(false); scene.release(); busy = false; refresh(); };
+  x.onclick = leave;
+  const say = () => { const [, t] = DUEL.lines[step]; said.textContent = ''; said.append(quote('benvolio', t, '3.1')); sound.speak('benvolio', plain(t)); };
+  for (const k in DUEL.acts) { const [name, poses] = DUEL.acts[k], b = el('button'); b.dataset.k = k; b.append(el('i'), el('span', '', name)); list.append(b);
+    b.onclick = () => { if (trying || b.dataset.done) return; trying = true; sound.click(); msg.textContent = 'Watch.'; scene.move(poses.map(p => ({ arm: null, ...p }))); scene.watch(poses.filter(p => !p.gone).map(p => p.who), .62);
+      setTimeout(() => { trying = false; if (d.hidden) return;
+        if (k !== DUEL.lines[step][0]) { sound.thud(); msg.textContent = 'Benvolio shakes his head. Read the line again.'; return; }
+        sound.chime(); b.dataset.done = 1; b.disabled = true; b.firstChild.textContent = ++step;
+        if (step === DUEL.lines.length) { msg.textContent = 'That is the whole fight.'; setTimeout(() => { leave(); run(DUEL_DONE(api), wall.spots[0]); }, 1300); return; }
+        msg.textContent = `Yes. That is ${step} of ${DUEL.lines.length}.`; say(); }, 1100); }; }
+  say(); d.scrollTop = 0; d.focus({ preventScroll: true });
+}
 function ending() {
   S.stage = 'end'; save(); stage(); paintPortrait($('endFace'), S.look);
   $('endName').textContent = `${S.name}, ${CALLINGS[S.calling].name.toLowerCase()}, who found the true descent`;
-  const all = Object.entries(ROOMS).flatMap(([r, v]) => v.spots.map(s => r + s.id)); $('endCount').textContent = `You looked at ${S.seen.filter(k => all.includes(k)).length} of ${all.length} things in Verona, and met ${S.lines.length} passages of Shakespeare.`;
+  const all = Object.entries(ROOMS).flatMap(([r, v]) => v.spots.filter(forMe).map(s => r + s.id)); $('endCount').textContent = `You looked at ${S.seen.filter(k => all.includes(k)).length} of ${all.length} things in Verona, saw ${S.recalled.length} of ${Object.keys(MEMORIES).length} memories, and met ${S.lines.length} passages of Shakespeare.`;
 }
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); }
 
@@ -278,8 +345,8 @@ function boot() {
     else if (old?.stage === 'make') S = null, $('begin').onclick = () => { sound.wake(); S = old; make(); };
     // when the page is updated while someone is playing, put them straight back
     const hot = window.claude?.hot; hot?.snapshot?.(() => S ? { stage: S.stage } : {}); const back = d => { if (d?.stage === 'play' && load()?.stage === 'play') { S = load(); enter(); } }; hot?.ready ? hot.ready(back) : back(hot?.data);
-    for (const id of ['cell', 'chamber']) (window.requestIdleCallback || setTimeout)(() => scene.prepare(id));
+    for (const id of ['cell', 'chamber', 'square']) (window.requestIdleCallback || setTimeout)(() => scene.prepare(id));
   }, 60);
 }
 stage(); boot();
-window.game = { sound, get S() { return S; }, get scene() { return scene; }, touch: id => touch(spots().find(s => s.id === id)), get busy() { return busy; }, spots };
+window.game = { sound, get S() { return S; }, get scene() { return scene; }, touch: id => touch(spots().find(s => s.id === id)), get busy() { return busy; }, get steps() { return steps; }, spots };

@@ -133,7 +133,7 @@ fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
 /* the orchard */
 #creep{opacity:.998;position:fixed;inset:auto 0 0;height:var(--dock);background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;text-align:center}
 #creep>button{width:68px;height:60px;background:var(--wine);border-radius:4px;flex:none}
-#creep #fwd.go{background:var(--flame)}#creep #fwd.go svg{stroke:var(--ink)}
+#creep #fwd.safe{background:var(--flame)}#creep #fwd.safe svg{stroke:var(--ink)}
 #creepT{font-weight:700}
 #creep #skip{border:2px solid var(--flame);border-radius:4px;text-decoration:none}
 #creep svg{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -152,6 +152,40 @@ fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
 .jars.off{opacity:.45}
 #toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-20px);background:var(--flame);color:var(--ink);font-weight:700;padding:8px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:.3s;max-width:92%;width:max-content;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* memories: pale mist at the edges, where the present has shadow */
+#mist{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#efe3d6;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
+#mist.on{opacity:1;pointer-events:auto}
+#mistT{font:clamp(40px,12vw,68px)/1.05 var(--play)}
+#mistS{margin-top:10px;font-size:20px;font-weight:500}
+#mistEdge{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 62% 46% at 50% 36%,#efe3d600 55%,#efe3d6d9 100%)}
+.dreaming #mistEdge{opacity:1}
+.dreaming #shadow{opacity:0}
+#ribbon{position:fixed;inset:10px 12px auto;display:none;justify-content:space-between;align-items:center;gap:10px;color:var(--ink);font-weight:700;pointer-events:none}
+.dreaming #ribbon{display:flex}
+#ribbon span,#ribbon button{background:#f7eee2;border-radius:4px;padding:0 12px;min-height:44px;display:flex;align-items:center}
+#ribbon button{pointer-events:auto;text-decoration:underline;text-underline-offset:3px}
+.dreaming .sheet{z-index:1}
+.part{font-size:22px;border-top:1px solid #ffffff30;padding-top:16px}
+.days{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.days b{display:block;margin:8px 0 6px;color:var(--flame)}
+.days button{width:100%;text-align:left;background:var(--raise);border-radius:4px;padding:8px 14px;line-height:1.25}
+.days small{display:block;font-size:14px;color:var(--dim)}
+/* ghosts act where you stand: the room stays, and the dark closes in */
+#mist.ghostly{background:#0c1220b0;color:#dcf0f2}
+.ghosts #mistEdge{background:radial-gradient(ellipse 75% 52% at 50% 36%,#0b142000 45%,#0b1420d9 100%)}
+.ghosts #ribbon span,.ghosts #ribbon button{background:#16222fe6;color:#dcf0f2}
+.duelling #ribbon{display:none}
+/* what only one trade can see */
+.sheet.trade{background:#1d3a3c}.trade #src{color:#a9dcd2;font-weight:700}
+.opt small{display:block}.opt.game small{color:#a9dcd2}
+#duel{max-height:66%;display:grid;gap:10px;padding-top:6px}
+#duel header{display:flex;justify-content:space-between;align-items:center}
+#duel h2{font-size:26px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--raise);border-radius:4px;padding:6px 10px;line-height:1.2;font-size:16px}
+.acts i{font-style:normal;font-weight:700;color:var(--ink);background:var(--flame);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;flex:none}
+.acts i:empty{display:none}.acts :disabled{opacity:.6}
+#cue{position:fixed;left:50%;bottom:calc(var(--dock) + 16px);transform:translateX(-50%);width:max-content;max-width:92%;background:var(--flame);color:var(--ink);font-weight:700;font-size:19px;padding:12px 22px;border-radius:4px;z-index:2}
 #veil{position:fixed;inset:0;background:var(--night);display:grid;place-items:center;font:34px/1.1 var(--play);text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
 #veil.on{opacity:1;pointer-events:auto}
 @media(max-height:480px){:root{--dock:64px}.sheet{max-height:74%}.tool svg{display:none}}

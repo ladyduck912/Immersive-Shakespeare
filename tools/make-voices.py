@@ -30,6 +30,10 @@ CAST = {
     'watch3':    ({'im_nicola': .65, 'am_eric': .35}, .97, 1.02),
     'capulet':   ({'im_nicola': .60, 'bm_daniel': .40}, .86, .92),
     'montague':  ({'im_nicola': .60, 'am_adam': .40}, .86, .89),
+    'lady':      ({'if_sara': .60, 'bf_emma': .40}, .88, .97),
+    'benvolio':  ({'im_nicola': .70, 'bm_daniel': .30}, .94, 1.02),
+    'mercutio':  ({'im_nicola': .65, 'am_michael': .35}, 1.0, 1.05),
+    'tybalt':    ({'im_nicola': .65, 'am_onyx': .35}, .95, .95),
     'chorus':    ({'im_nicola': .55, 'if_sara': .45}, .86, .97),
 }
 SAY = {'juicèd': 'juiced', 'o’erperch': 'orperch', 'check’ring': 'checkering', 'th’ inconstant': 'the inconstant', '“': '', '”': '', '’': "'", '…': '.'}
@@ -39,6 +43,7 @@ def lines():
     found = re.findall(r"P\('(\w+)', '([^']+)', '[^']+'\)", src) + re.findall(r"play: \['(\w+)', '([^']+)', '[^']+'\]", src)
     found += re.findall(r"who: '(\w+)', t: '([^']+)', ref:", src)
     found += [('friar', t) for t in re.findall(r"^  \['(?:poppy|still|lily|dawn)', '([^']+)'\]", src, re.M)]
+    found += [('benvolio', t) for t in re.findall(r"^    \['(?:fair|tilt|between|under|revenge)', '([^']+)'\]", src, re.M)]
     return sorted({(w, re.sub(r'\{([^|}]+)\|[^}]+\}', r'\1', t)) for w, t in found if w in CAST})
 
 def accent(p):
