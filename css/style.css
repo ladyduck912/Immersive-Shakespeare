@@ -24,7 +24,11 @@ button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:mani
 #hud .ic{padding:0 10px}
 svg{width:24px;height:24px;flex:none}
 #hud svg,.tool svg{fill:none;stroke:var(--flame);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-[aria-pressed=false] .wave{display:none}
+[aria-pressed=false] .wave,[aria-pressed=true] .cut{display:none}
+.pair{display:flex;gap:8px}
+.hear{min-height:44px;padding:0 4px;font:700 16px/1.2 var(--ui);color:#8a1f31;text-decoration:underline;text-underline-offset:3px}
+.top .hear{margin-left:auto;flex:none}
+blockquote .hear{display:block;margin:0 0 -8px}
 .talking #hud{visibility:hidden}
 #spots{position:fixed;left:12px;top:64px;z-index:3}
 #spots button{position:absolute;white-space:nowrap;opacity:0;pointer-events:none;background:var(--panel);padding:0 14px}

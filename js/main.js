@@ -43,6 +43,7 @@ function show(s) {
   const p = $('talk'); p.className = 'sheet ' + (s.ref ? 'play' : 'game'); p.hidden = false; p.scrollTop = 0;
   $('src').textContent = s.ref ? `From the play. ${cite(s.ref)}` : 'Written for this game';
   const me = s.who === 'me'; $('who').textContent = me ? S.name : s.who ? PEOPLE[s.who].name : ''; $('who').hidden = !s.who;
+  const line = plain(s.t), voiced = !me && !!s.ref && sound.hasVoice(s.who, line); $('again2').hidden = !voiced; $('again2').onclick = () => sound.speak(s.who, line, true); if (voiced) sound.speak(s.who, line); else sound.hush();
   $('face').hidden = !me; rich($('text'), s.t); $('gloss').hidden = true; $('opts').textContent = ''; $('next').hidden = false;
   if (s.ref && !S.lines.includes(s.t)) S.lines.push(s.t);
 }
@@ -65,8 +66,9 @@ function choices(list) {
     $('opts').append(b);
   }
 }
-function run(list, spot, done) { steps = [...list]; after = done || null; busy = true; $('talk').hidden = false; document.body.classList.add('talking'); if (spot) scene.lookAt(spot); setHeld(null); next(); if (!$('talk').hidden) $('talk').focus({ preventScroll: true }); }
+function run(list, spot, done) { steps = [...list]; list.forEach(s => s.ref && sound.ready(s.who, plain(s.t))); after = done || null; busy = true; $('talk').hidden = false; document.body.classList.add('talking'); if (spot) scene.lookAt(spot); setHeld(null); next(); if (!$('talk').hidden) $('talk').focus({ preventScroll: true }); }
 function endTalk() {
+  sound.hush();
   $('talk').hidden = true; busy = false; document.body.classList.remove('talking'); scene.release(); refresh(); save();
   if (after) { const f = after; after = null; f(); }
 }
@@ -145,10 +147,10 @@ function openItem(k) {
 }
 
 /* ---------- pop-up pages ---------- */
-function quote(who, t, ref) { const q = el('blockquote', 'play'); const p = el('p'); p.textContent = plain(t); q.append(p, el('small', '', `${PEOPLE[who].name}. ${cite(ref)}`)); return q; }
+function quote(who, t, ref) { const q = el('blockquote', 'play'); const p = el('p'); p.textContent = plain(t); q.append(p, el('small', '', `${PEOPLE[who].name}. ${cite(ref)}`)); if (sound.hasVoice(who, plain(t))) { const b = el('button', 'hear', 'Hear it'); b.type = 'button'; b.onclick = () => sound.speak(who, plain(t), true); q.append(b); } return q; }
 let opener = null;
 function dialog(title) { opener = document.activeElement; const d = $('page'); d.textContent = ''; const h = el('header'), x = el('button', 'x', 'Close'); x.onclick = closeAll; h.append(el('h2', '', title), x); d.append(h); $('pageWrap').hidden = false; d.scrollTop = 0; d.focus({ preventScroll: true }); return d; }
-function closeAll() { if ($('pageWrap').hidden) return; $('pageWrap').hidden = true; opener?.focus?.({ preventScroll: true }); }
+function closeAll() { if ($('pageWrap').hidden) return; sound.hush(); $('pageWrap').hidden = true; opener?.focus?.({ preventScroll: true }); }
 let backdrop = false; $('pageWrap').onpointerdown = e => { backdrop = e.target === $('pageWrap'); };
 $('pageWrap').onclick = e => { if (backdrop && e.target === $('pageWrap')) closeAll(); backdrop = false; };
 
@@ -180,12 +182,12 @@ function openLock() {
   d.append(row, b, msg);
 }
 function openMix() {
-  const d = dialog('The sleeping draught'); let step = 0, turns = 0, ready = false, colour = '#cfe0d6';
+  const d = dialog('The sleeping draught'); let step = 0, heard = -1, turns = 0, ready = false, colour = '#cfe0d6';
   d.append(el('p', '', 'Find the plant that does what each line says, and grind it in.'));
   const said = el('div'), bowl = el('div', 'bowl'), msg = el('p', 'hint'), jars = el('div', 'jars');
   bowl.innerHTML = '<svg viewBox="0 0 300 150" role="img" aria-label="A stone bowl"><path d="M50 40h200q-4 88-66 100h-68Q54 128 50 40z" fill="#a89a88"/><path d="M190 40h60q-4 88-66 100h-20q34-30 26-100z" fill="#74675d"/><ellipse cx="150" cy="40" rx="100" ry="24" fill="#4f453f"/><ellipse class="mix" cx="150" cy="44" rx="86" ry="17"/><g class="pestle"><path d="M143-30h16l4 74q-12 12-24 0z" fill="#e0d2b8"/><path d="M153-30h6l4 74q-4 6-10 6z" fill="#a8987f"/></g></svg><span class="grind"><i></i></span>';
   const mix = bowl.querySelector('.mix'), pestle = bowl.querySelector('.pestle'), bar = bowl.querySelector('.grind i'); mix.style.fill = colour;
-  const draw = () => { said.textContent = ''; said.append(quote('friar', DRAUGHT[step][1], '4.1')); bar.style.width = turns * 100 + '%'; jars.classList.toggle('off', ready); };
+  const draw = () => { said.textContent = ''; said.append(quote('friar', DRAUGHT[step][1], '4.1')); bar.style.width = turns * 100 + '%'; jars.classList.toggle('off', ready); if (step !== heard) { heard = step; sound.speak('friar', plain(DRAUGHT[step][1])); } };
   const grind = by => { if (!ready) return; turns = Math.min(1, turns + by); bar.style.width = turns * 100 + '%'; if (turns < 1) return;
     ready = false; turns = 0; step++; sound.chime(); if (step === DRAUGHT.length) { closeAll(); return run(DRAUGHT_DONE, ROOMS.cell.spots.find(s => s.id === 'mortar')); } msg.textContent = `That is ${step} of 4. Read the next line.`; button.hidden = true; draw(); };
   const button = el('button', 'quiet', 'Grind'); button.hidden = true; button.onclick = () => { sound.click(); grind(.26); };
@@ -194,7 +196,7 @@ function openMix() {
   bowl.onpointermove = e => { if (!last) return; const p = at(e), move = Math.hypot(p[0] - last[0], p[1] - last[1]); last = p; pestle.setAttribute('transform', `translate(${Math.max(-62, Math.min(62, (p[0] / p[2] - .5) * 220))} ${Math.max(-8, Math.min(8, (p[1] - 60) / 6))})`); grind(move / 900); };
   for (const k of ['fire', 'lily', 'poppy', 'wolf', 'dawn', 'still']) { const [name, does, c] = HERBS[k], b = el('button'); b.dataset.k = k; const s = el('i'); s.style.background = c; const t = el('span'); t.append(el('b', '', name), does); b.append(s, t);
     b.onclick = () => { if (ready) { msg.textContent = 'Grind this one in first.'; return; }
-      if (k !== DRAUGHT[step][0]) { sound.thud(); mix.style.fill = '#1a1216'; said.textContent = ''; said.append(quote('friar', DRAUGHT_WRONG.t, DRAUGHT_WRONG.ref)); msg.textContent = 'The bowl turns black. You pour that away.'; setTimeout(() => { if (!ready && said.isConnected) { mix.style.fill = colour; draw(); } }, 2600); return; }
+      if (k !== DRAUGHT[step][0]) { sound.thud(); mix.style.fill = '#1a1216'; said.textContent = ''; said.append(quote('friar', DRAUGHT_WRONG.t, DRAUGHT_WRONG.ref)); sound.speak('friar', plain(DRAUGHT_WRONG.t)); msg.textContent = 'The bowl turns black. You pour that away.'; setTimeout(() => { if (!ready && said.isConnected) { mix.style.fill = colour; draw(); } }, 2600); return; }
       sound.click(); colour = c; mix.style.fill = c; ready = true; button.hidden = false; msg.textContent = 'Now grind it. Stir the bowl with your finger, or tap Grind.'; draw(); }; jars.append(b); }
   d.append(said, bowl, button, msg, jars); draw();
 }
@@ -255,6 +257,9 @@ function restart() { closeAll(); const look = S.look, name = S.name, calling = S
 $('talk').onclick = e => { if (!e.target.closest('button') && !$('next').hidden) next(); }; $('next').onclick = next;
 $('mapB').onclick = openMap; $('jB').onclick = openJournal; $('lookB').onclick = () => { if (!busy) { scene.flash(); sound.click(); } };
 $('cancelUse').onclick = () => setHeld(null); $('sndB').onclick = () => { const on = sound.toggle(); $('sndB').setAttribute('aria-pressed', on); $('sndB').setAttribute('aria-label', on ? 'Sound is on' : 'Sound is off'); };
+const VKEY = KEY + '-voices'; let voicesOn = true; try { voicesOn = localStorage.getItem(VKEY) !== 'off'; } catch { /* no storage */ }
+const drawVoices = () => { sound.setVoices(voicesOn); $('vocB').setAttribute('aria-pressed', voicesOn); $('vocB').setAttribute('aria-label', voicesOn ? 'Voices are on' : 'Voices are off'); };
+$('vocB').onclick = () => { voicesOn = !voicesOn; drawVoices(); toast(voicesOn ? 'Voices on' : 'Voices off'); try { localStorage.setItem(VKEY, voicesOn ? 'on' : 'off'); } catch { /* no storage */ } }; drawVoices();
 $('begin').onclick = () => { sound.wake(); make(); }; $('again').onclick = restart;
 
 function boot() {
@@ -270,4 +275,4 @@ function boot() {
   }, 60);
 }
 stage(); boot();
-window.game = { get S() { return S; }, get scene() { return scene; }, touch: id => touch(spots().find(s => s.id === id)), get busy() { return busy; }, spots };
+window.game = { sound, get S() { return S; }, get scene() { return scene; }, touch: id => touch(spots().find(s => s.id === id)), get busy() { return busy; }, spots };
