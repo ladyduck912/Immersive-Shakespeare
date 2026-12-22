@@ -220,7 +220,6 @@ function orchard(g) {
   for (const [x, y] of [[1270, 190], [1290, 560]]) { path(g, '#4a2a2a', `M${x} ${y + 120}V${y + 30}a34 34 0 0 1 68 0v90z`); path(g, '#e8b060', `M${x + 8} ${y + 114}V${y + 32}a26 26 0 0 1 52 0v82z`); g.save(); g.clip(new Path2D(`M${x + 8} ${y + 114}V${y + 32}a26 26 0 0 1 52 0v82z`)); for (let k = -8; k < 14; k++) line(g, '#5b3a2c', 2.2, `M${x + k * 11} ${y}l70 118M${x + k * 11 + 60} ${y}l-70 118`); g.restore(); }
   path(g, '#d8b897', 'M1450 440V240C1450 130 1660 130 1660 240V440z'); path(g, '#f0bf6e', 'M1472 440V246C1472 160 1638 160 1638 246V440z'); for (const x of [1424, 1642]) { box(g, '#5a3c2a', x, 226, 44, 190); box(g, '#7a553a', x + 4, 232, 16, 178); box(g, '#7a553a', x + 24, 232, 16, 178); box(g, '#38261d', x, 262, 44, 9); box(g, '#38261d', x, 370, 44, 9); }
   box(g, '#dcc6a6', 1420, 392, 270, 16); for (let i = 0; i < 9; i++) path(g, '#c9b192', `M${1430 + i * 29} 408h18q-8 12-3 24q6 16-3 28h-6q-9-12-3-28q5-12-3-24z`); box(g, '#dcc6a6', 1410, 458, 290, 20); path(g, '#8c6f5c', 'M1430 478h40l-14 50h-20zM1650 478h40l-10 50h-18z');
-  line(g, '#d8c69a', 6, 'M1574 470C1570 600 1580 700 1574 830M1618 470C1622 600 1612 700 1618 830'); for (let y = 510; y < 820; y += 44) line(g, '#d8c69a', 6, `M1573 ${y}H1619`);
   g.fillStyle = fade(g, 0, 780, 0, 1000, '#5d7250', '#1c2c2a'); g.fillRect(0, 786, 1700, 214);
   for (let i = 0; i < 500; i++) { const x = r() * 1700, y = 800 + r() * 200; line(g, r() > .5 ? '#7f9360' : '#344a38', 3, `M${x} ${y}q3-10 ${r() * 10 - 5}-16`); }
   path(g, '#a59a7c', 'M0 880C400 850 900 900 1700 862V900C900 940 400 890 0 922z');
@@ -234,12 +233,74 @@ function orchard(g) {
 // bushes, painted on their own so that a runner can crouch behind them
 export function paintCovers() {
   const [c, g] = canvas(ROOM_W, ROOM_H, 1.25), r = random(9);
+  // the rope ladder, which was not there on Sunday
+  line(g, '#d8c69a', 6, 'M1574 470C1570 600 1580 700 1574 830M1618 470C1622 600 1612 700 1618 830'); for (let y = 510; y < 820; y += 44) line(g, '#d8c69a', 6, `M1573 ${y}H1619`);
   for (const x of COVERS.slice(0, 6)) { shade(g, x, 902, 116, 14, .5); for (let i = 0; i < 74; i++) { const u = r() * 2 - 1, y = 890 - r() * 190 * Math.sqrt(1 - u * u); oval(g, y < 760 ? ['#55794f', '#6d9158'][i % 2] : ['#1f3a30', '#2c4e3a', '#3a6144'][i % 3], x + u * 92, y, 26, 18, r() * 3); } for (let i = 0; i < 12; i++) { const px = x + (r() - .5) * 130, py = 750 + r() * 110; for (let k = 0; k < 5; k++) oval(g, '#e8b8ae', px + Math.cos(k * 1.26) * 6, py + Math.sin(k * 1.26) * 6, 5); oval(g, '#d8903c', px, py, 3); } }
   brush(c, g, ROOM_W, ROOM_H, [[9000, 13, 5, .4]], 3);
   return c;
 }
 
-const ROOMS = { tomb, cell, chamber, orchard };
+/* ---------- the square, roped off by the Watch ---------- */
+function square(g) {
+  const r = random(97);
+  g.fillStyle = fade(g, 0, 0, 0, 560, '#1c3350', '#456f86', '#a9b9a6'); g.fillRect(0, 0, 1700, 640);
+  for (let i = 0; i < 80; i++) oval(g, '#e9efe0', r() * 1700, r() * 260, r() < .15 ? 2.4 : 1.2);
+  oval(g, '#e3ead2', 250, 150, 50); oval(g, '#c6d2be', 268, 140, 10);
+  // a tall bell tower, then houses round the square
+  box(g, '#8a5a48', 330, 60, 110, 700); box(g, '#5f3a36', 412, 60, 28, 700); for (let y = 90; y < 640; y += 62) box(g, '#c9a184', 330, y, 110, 9); path(g, '#c9a184', 'M320 60h130v-14h-130z'); path(g, '#4b2f30', 'M352 190v-62a33 33 0 0 1 66 0v62z'); path(g, '#6d3a30', 'M326 46L385-30L444 46z');
+  const house = (x, w, y, c, roof) => { box(g, c, x, y, w, 800 - y); g.globalAlpha = .3; box(g, '#24101c', x + w * .76, y, w * .24, 800 - y); g.globalAlpha = 1; path(g, roof, `M${x - 14} ${y + 8}l22-44h${w - 16}l22 44z`); for (let i = 0; i < w / 26; i++) { g.globalAlpha = .35; line(g, '#2a1218', 3, `M${x + 6 + i * 26} ${y - 34}l${(i - w / 52) * 1.4} 40`); } g.globalAlpha = 1;
+    for (let a = x + 32; a < x + w - 44; a += 76) for (let b = y + 40; b < 520; b += 112) { path(g, '#d9bd9a', `M${a - 7} ${b + 74}V${b + 18}a24 24 0 0 1 48 0v56z`); const on = r() > .82; path(g, on ? '#eebb62' : '#2c2028', `M${a} ${b + 68}V${b + 20}a17 17 0 0 1 34 0v48z`); if (on) for (let k = -3; k < 6; k++) { g.save(); g.clip(new Path2D(`M${a} ${b + 68}V${b + 20}a17 17 0 0 1 34 0v48z`)); line(g, '#6d4430', 1.8, `M${a + k * 9} ${b}l40 70M${a + k * 9 + 30} ${b}l-40 70`); g.restore(); } } };
+  house(-20, 230, 250, '#a5644c', '#7a4034'); house(200, 160, 330, '#b98660', '#81483a'); house(446, 240, 220, '#b0785a', '#7a4034'); house(676, 200, 300, '#94543f', '#6d3a30'); house(866, 250, 200, '#bd9068', '#81483a'); house(1106, 220, 290, '#a66a50', '#7a4034'); house(1316, 400, 170, '#8f5442', '#6d3a30');
+  // arcade
+  for (let i = 0; i < 6; i++) { const x = 446 + i * 145; path(g, '#cfae88', `M${x} 800V600h145v200z`); path(g, '#2a1c22', `M${x + 22} 800V680a50 52 0 0 1 101 0v120z`); line(g, '#e6cfa6', 4, `M${x + 22} 790V680a50 52 0 0 1 101 0`); box(g, '#8d6e58', x + 128, 680, 17, 120); } box(g, '#e0c59c', 440, 590, 880, 16);
+  // the doorway
+  path(g, '#d9bd9a', 'M1476 800V500a84 84 0 0 1 168 0v300z'); path(g, '#4a2c22', 'M1496 800V506a64 64 0 0 1 128 0v294z'); for (let x = 1512; x < 1624; x += 28) line(g, '#2f1a16', 3, `M${x} 470V800`); for (const y of [560, 700]) box(g, '#2c2226', 1496, y, 128, 10); oval(g, '#b98d4a', 1604, 640, 8);
+  flags(g, r, 800, '#94806f', '#30282e', '#2a2228');
+  // the column with the winged lion of Venice, and the notices
+  shade(g, 1290, 830, 100, 14); box(g, '#b8a68e', 1210, 796, 160, 34); box(g, '#d1c0a4', 1226, 770, 128, 28); box(g, '#c3b196', 1246, 250, 84, 524); box(g, '#8c7c6c', 1306, 250, 24, 524); box(g, '#e0d1b4', 1252, 250, 10, 524); path(g, '#c3b196', 'M1226 250h124l-14-30h-96z');
+  path(g, '#a08a5e', 'M1226 218C1226 180 1262 176 1300 182C1306 150 1348 150 1350 178C1356 192 1346 200 1336 204L1334 220z'); path(g, '#c4ad78', 'M1262 184C1250 140 1222 128 1206 120C1210 160 1230 186 1268 200z'); oval(g, '#c4ad78', 1330, 176, 20); oval(g, '#8b7448', 1330, 178, 11);
+  box(g, '#e6d5ae', 1246, 512, 78, 62); box(g, '#f0e3c2', 1240, 384, 90, 124); for (let y = 404; y < 470; y += 11) line(g, '#6d5540', 2.4, `M${1250 + r() * 6} ${y}h${58 + r() * 12}`); oval(g, '#a82833', 1286, 488, 10); for (const [x, y] of [[1246, 390], [1324, 390]]) oval(g, '#3a2c2c', x, y, 3.5);
+  // the well
+  shade(g, 875, 830, 120, 16); path(g, '#a7968a', 'M790 700H960L950 824H800z'); path(g, '#6f6262', 'M905 700H960L950 824H900z'); oval(g, '#c9baa8', 875, 700, 88, 22); oval(g, '#1c161c', 875, 700, 68, 15); for (const x of [806, 944]) line(g, '#4a3830', 11, `M${x} 700V566`); line(g, '#4a3830', 12, 'M796 566H954'); line(g, '#cbb58c', 4, 'M875 570V650'); path(g, '#7d5a3a', 'M856 650h38l-5 36h-28z'); line(g, '#3a2c2c', 3, 'M856 656h38');
+  // the Watch's lantern on a post
+  line(g, '#33272a', 11, 'M620 850V690'); path(g, '#2a2226', 'M590 606l30-26 30 26v8h-60zM592 676h56v12h-56z'); path(g, '#ffd98a', 'M598 614h44v62h-44z');
+  // ropes and posts round the place
+  const posts = [[540, 850], [760, 836], [1010, 838], [1250, 860]]; for (const [x, y] of posts) { shade(g, x, y + 4, 18, 5); line(g, '#5a4030', 10, `M${x} ${y}v-86`); } line(g, '#d8c69a', 5, 'M540 776Q650 816 760 762M760 762Q885 806 1010 764M1010 764Q1130 812 1250 786');
+  // straw, in two places
+  for (const [x, y, n] of [[908, 886, 70], [1400, 880, 46]]) { for (let i = 0; i < n; i++) { const a = r() * 6.3, d = r(); line(g, ['#c9a75c', '#a5823f', '#e0c680'][i % 3], 3.5, `M${x + Math.cos(a) * d * 62} ${y + Math.sin(a) * d * 20}l${r() * 36 - 18} ${r() * 12 - 6}`); } }
+  // Mercutio's cap under a stone
+  shade(g, 712, 876, 52, 9); path(g, '#7a3a22', 'M664 868C660 838 700 824 742 836C764 846 762 868 752 874C722 882 690 882 664 868z'); path(g, '#b5722c', 'M668 860C670 838 704 828 738 838C712 842 690 850 680 870z'); path(g, '#efe2c4', 'M738 846C762 818 782 812 798 822C780 826 764 842 750 856z'); line(g, '#a08b68', 2.5, 'M742 850C760 828 776 820 794 822'); path(g, '#8d857e', 'M694 846q20-14 36 2l4 14q-24 10-44-2z');
+  // three swords on a cloth
+  path(g, '#e0d3bb', 'M966 838L1218 826L1246 886L950 898z'); path(g, '#b3a48e', 'M950 898L1246 886L1244 894L952 906z'); for (let i = 0; i < 3; i++) { const y = 848 + i * 16; line(g, '#9fadae', 4.5, `M1010 ${y}L1222 ${y - 8}`); line(g, '#e9efec', 1.6, `M1012 ${y - 1}L1220 ${y - 9}`); line(g, '#c79a4a', 5, `M1008 ${y - 10}l3 20`); line(g, '#4a2d1f', 7, `M984 ${y + 1}L1006 ${y}`); box(g, '#f0e3c2', 966, y - 5, 14, 10); }
+  // scuffed stones
+  for (let i = 0; i < 12; i++) line(g, '#c2b29c', 2.5, `M${566 + r() * 100} ${906 + r() * 36}q${10 + r() * 14} ${r() * 8 - 4} ${22 + r() * 16} ${r() * 10 - 5}`);
+}
+
+/* ---------- places seen only in memories ---------- */
+function hall(g) {   // the Capulet feast
+  const r = random(71);
+  box(g, '#5e2430', 0, 0, 1700, 800);
+  for (let i = 0; i < 10; i++) { box(g, '#43201c', i * 190, 0, 46, 96); box(g, '#6d3a2a', i * 190, 0, 12, 96); } box(g, '#43201c', 0, 92, 1700, 26); box(g, '#8d5a38', 0, 92, 1700, 6);
+  for (const x of [250, 850, 1450]) { path(g, '#b79a78', `M${x - 190} 800V430C${x - 190} 180 ${x + 190} 180 ${x + 190} 430V800z`); path(g, fade(g, 0, 240, 0, 800, '#2a1524', '#7c3a34'), `M${x - 158} 800V430C${x - 158} 222 ${x + 158} 222 ${x + 158} 430V800z`); line(g, '#dcc19a', 5, `M${x - 178} 790V430C${x - 178} 196 ${x + 178} 196 ${x + 178} 430`); }
+  for (const x of [550, 1150]) { path(g, '#2f4a5c', `M${x - 74} 210h148v400l-37 34l-37-34l-37 34l-37-34z`); path(g, '#4a6c7c', `M${x - 74} 210h30v434l-30-34z`); path(g, '#d1a558', `M${x - 34} 330h68v50q0 44-34 62q-34-18-34-62z`); path(g, '#8e2f3c', `M${x - 24} 340h48v40q0 34-24 48q-24-14-24-48z`); line(g, '#d1a558', 7, `M${x - 90} 206h180`); }
+  // guests dancing, far off
+  const gowns = ['#9d3a44', '#3c6470', '#b5803c', '#6a4470', '#4f6b4a', '#a85a48'];
+  for (let i = 0; i < 17; i++) { const x = 110 + i * 92 + r() * 24, y = 800 + r() * 16, h = 214 + r() * 34, c = gowns[i % 6]; path(g, c, `M${x - 14} ${y - h + 44}Q${x} ${y - h + 30} ${x + 14} ${y - h + 44}L${x + 20} ${y - h * .52}L${x + (i % 2 ? 48 : 24)} ${y}H${x - (i % 2 ? 48 : 24)}L${x - 20} ${y - h * .52}z`); g.globalAlpha = .3; path(g, '#1a0a10', `M${x} ${y - h + 36}Q${x + 10} ${y - h + 36} ${x + 14} ${y - h + 44}L${x + 20} ${y - h * .52}L${x + (i % 2 ? 48 : 24)} ${y}H${x + 6}z`); g.globalAlpha = 1; oval(g, ['#d9a07a', '#a86b48', '#e0ab88'][i % 3], x, y - h + 18, 14, 17); path(g, ['#2a1a14', '#6b3a20', '#c9a35c'][i % 3], `M${x - 15} ${y - h + 16}Q${x} ${y - h - 12} ${x + 15} ${y - h + 16}Q${x} ${y - h + 4} ${x - 15} ${y - h + 16}z`); line(g, c, 10, `M${x + 14} ${y - h + 54}Q${x + 36} ${y - h + 70} ${x + 46} ${y - h + 52}`); if (i % 3 === 0) box(g, '#f0dfb3', x - 11, y - h + 13, 22, 7); }
+  flags(g, r, 806, '#a5744f', '#3d1d1c', '#4a2820');
+  for (const x of [120, 700, 1000, 1580]) { line(g, '#33201c', 10, `M${x} 830V540`); line(g, '#33201c', 7, `M${x - 40} 546Q${x} 578 ${x + 40} 546`); for (const d of [-40, 0, 40]) candle(g, x + d, 542, 44, 14); }
+}
+function mantua(g) {   // a street under an arcade, in the morning
+  const r = random(83);
+  g.fillStyle = fade(g, 0, 0, 0, 640, '#6fa0b4', '#c9d3bd', '#f0d3a0'); g.fillRect(0, 0, 1700, 800);
+  for (const [x, w, h, c] of [[-20, 300, 520, '#b8704e'], [270, 250, 420, '#d09a68'], [510, 200, 480, '#a9604a'], [700, 260, 360, '#c98a5c'], [950, 220, 500, '#bd7a56'], [1160, 280, 430, '#cf9c70'], [1430, 300, 540, '#ab6148']]) { const y = 800 - h; box(g, c, x, y, w, h); g.globalAlpha = .28; box(g, '#3a1a1c', x + w * .72, y, w * .28, h); g.globalAlpha = 1; path(g, '#8a4433', `M${x - 14} ${y + 6}l24-40h${w - 20}l24 40z`); line(g, '#c06a4a', 4, `M${x + 8} ${y - 30}h${w - 16}`); for (let a = x + 34; a < x + w - 40; a += 68) for (let b = y + 46; b < 560; b += 104) { path(g, '#4a2a2a', `M${a} ${b + 58}V${b + 16}a16 16 0 0 1 32 0v42z`); box(g, r() > .5 ? '#5f7a5a' : '#6d4a34', a - 14, b + 6, 12, 52); box(g, '#5f7a5a', a + 34, b + 6, 12, 52); } }
+  for (let i = 0; i < 6; i++) { const x = i * 300 + 20; path(g, '#d9bd92', `M${x - 40} 800V600C${x + 10} 600 ${x - 6} 560 ${x - 6} 560H${x + 300}V640C${x + 240} 520 ${x + 60} 520 ${x + 26} 660V800z`); path(g, '#4b2c28', `M${x + 34} 800V664C${x + 66} 546 ${x + 226} 546 ${x + 258} 664V800z`); box(g, '#ead2a8', x - 46, 596, 78, 14); g.globalAlpha = .35; box(g, '#6b4030', x + 8, 610, 18, 190); g.globalAlpha = 1; }
+  box(g, '#c9a87c', 0, 540, 1700, 24); line(g, '#f0dcb4', 4, 'M0 541H1700');
+  // an apothecary's stall under the arcade
+  box(g, '#6d4a34', 1090, 706, 200, 20); box(g, '#4a3024', 1104, 726, 172, 78); for (let i = 0; i < 6; i++) { const x = 1106 + i * 30; path(g, ['#e8dcc0', '#cfc09c'][i % 2], `M${x} 672h22q-5 17 0 34h-22q5-17 0-34z`); box(g, ['#3f6a94', '#8a4550', '#4f7d5c'][i % 3], x + 1, 680, 20, 5); }
+  flags(g, r, 800, '#d3b083', '#7d5a48', '#8f6a50');
+}
+
+const ROOMS = { tomb, cell, chamber, orchard, square, hall, mantua };
 export function paintRoom(id) {
   const [c, g] = canvas(ROOM_W, ROOM_H, 1.25);
   ROOMS[id](g);
@@ -279,9 +340,11 @@ export function drawFigure(g, o) {
   path(g, sd, 'M136 146H184V204Q160 224 136 204z');
   if (o.ruff) { for (let i = -5; i < 6; i++) { oval(g, i % 2 ? '#f1ead8' : '#cfc3ae', 160 + i * 13, 198 - Math.abs(i) * 2.4, 11, 14); } }
   else path(g, tint(k, .8), 'M118 200C126 180 138 178 138 188Q160 214 182 188C182 178 194 180 202 200C190 232 130 232 118 200z');
-  // sleeves and hands
+  // sleeves and hands. Fighters have theirs painted separately, so that they can move.
+  if (!o.fight) {
   path(g, k, 'M52 300C44 360 70 420 128 420L150 396C120 380 104 340 100 290z'); path(g, kd, 'M268 300C278 360 250 420 192 420L170 396C200 380 216 340 220 290z'); path(g, t, 'M122 422L146 390L156 400L134 430zM198 422L174 390L164 400L186 430z');
   path(g, s, 'M138 418C142 396 156 392 168 398C182 400 188 412 180 424C170 436 146 436 138 418z'); line(g, sd, 3, 'M152 400Q148 414 156 428M164 400Q160 414 168 428');
+  }
   if (o.holds === 'letter') { g.save(); g.translate(160, 392); g.rotate(-.14); box(g, '#efe2c2', -36, -36, 74, 50); box(g, '#d3c097', -36, -36, 74, 17); line(g, '#a58d63', 2.5, 'M-36 -19H38M-14 -19V14M16 -19V14'); oval(g, '#a82833', 1, -17, 9); oval(g, '#cf5a5c', -1, -19, 3); g.restore(); path(g, s, 'M138 418C146 400 158 400 166 406C172 420 160 434 138 418z'); }
   if (o.holds === 'lantern') { line(g, '#2a2226', 5, 'M160 410V438'); path(g, '#2a2226', 'M134 446L160 426L186 446V452H134zM136 512H184V522H136z'); path(g, '#ffd98a', 'M140 452H180V512H140z'); path(g, '#fff6d8', 'M160 466Q174 490 160 506Q146 490 160 466z'); line(g, '#2a2226', 4, 'M140 452V512M180 452V512'); }
   // head
@@ -315,6 +378,16 @@ export function paintFigure(look, scale = 1.3) {
   const [c, g] = canvas(FIG_W, FIG_H, scale);
   drawFigure(g, look);
   brush(c, g, FIG_W, FIG_H, [[900, 20, 6, .2], [1500, 9, 2.6, .28]], 13);
+  return c;
+}
+// One outstretched arm, shoulder at (20, 40), with or without a sword.
+export const ARM_W = 330, ARM_H = 80;
+export function paintArm(look, sword) {
+  const [c, g] = canvas(ARM_W, ARM_H, 1.3), k = look.cloak, t = look.trim || '#d8b46a';
+  if (sword) { path(g, '#dfe6e2', 'M150 37L326 40L150 44z'); path(g, '#8b9a9c', 'M150 41L326 40L150 44z'); line(g, '#c79a4a', 5, 'M150 22V60'); line(g, '#c79a4a', 4, 'M150 26Q128 20 126 40'); line(g, '#4a2d1f', 7, 'M126 40H150'); }
+  path(g, tint(k, .58), 'M4 40C4 14 40 12 60 20L122 30V52L56 66C30 72 4 66 4 40z'); path(g, k, 'M6 36C8 14 40 14 60 21L122 30V42L58 50C32 54 8 52 6 36z'); path(g, t, 'M114 28h11v25h-11z');
+  oval(g, look.skin, 134, 41, 13, 10); line(g, tint(look.skin, .72), 2.5, 'M130 36h12M130 42h13M131 47h10');
+  brush(c, g, ARM_W, ARM_H, [[260, 12, 3, .25]], 5);
   return c;
 }
 export function paintPortrait(target, look, wide = false) {

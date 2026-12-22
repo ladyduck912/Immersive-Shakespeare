@@ -10,9 +10,13 @@ It needs no build step. From this folder run `npx http-server`, then open the ad
 
 ## Where things are
 
-- `js/story.js`: rooms, people, clues, hints and every word of the script. Start here to change the story.
+- `js/story.js`: rooms, people, clues, hints and every word of the script. Start here to change the story. The top of the file explains each kind of step: lines, questions, memories.
 - `js/art.js`: all the paintings and characters, drawn in code.
-- `js/scene.js`: Three.js. Camera, candlelight, and the orchard guards.
+- `js/scene.js`: Three.js. Camera, candlelight, the orchard guards, and the ghosts and other actors. `GHOSTS` at the top switches between ghosts in the room and dreams in their own place.
 - `js/main.js`: taps, conversations, satchel, puzzles, character creator and saving.
 - `js/sound.js`: the lute and other sounds, made in the browser.
+- `audio/`, `js/voices.js`: the characters' recorded lines. Do not edit these by hand.
+- `tools/make-voices.py`: records them again after a line in the story changes. The top of the file says how.
 - `vendor/`: Three.js 0.170.0 (MIT licence).
+
+The voices were made with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0), using its Italian voices to speak English.
