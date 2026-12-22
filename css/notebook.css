@@ -1,0 +1,36 @@
+/* The detective's notebook. Colours come from the game's own variables. */
+#page:has(.nb-tabs){height:100%;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;gap:10px;padding-bottom:0}
+.nb-tabs{display:grid;grid-template-columns:repeat(4,auto);gap:4px;border-bottom:2px solid var(--raise)}
+.nb-tabs button{padding:0 4px;font-weight:500;color:var(--dim);border-radius:4px 4px 0 0}
+.nb-tabs [aria-selected=true]{background:var(--raise);color:var(--bone);font-weight:700}
+.nb-tabs .news::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;border-radius:50%;background:var(--flame);vertical-align:2px}
+.nb-page{overflow:auto;overscroll-behavior:contain;display:grid;gap:14px;align-content:start;padding:4px 0 26px}
+.nb-lead,.nb-none{color:var(--dim)}
+.nb-page h3{font:400 23px/1.15 var(--play)}
+.nb-page h4{margin:0;font-size:17px}
+.nb-page ul{margin:4px 0 0;padding-left:20px;display:grid;gap:5px}
+.nb-say{font:400 24px/1.75 var(--play)}
+.nb-gap{min-height:0;padding:2px 10px;line-height:1.25;background:var(--raise);border-bottom:2px solid var(--flame);border-radius:4px 4px 0 0;text-align:left}
+.nb-gap.empty{color:var(--flame);font-style:italic}
+.nb-gap.open{background:var(--flame);color:var(--ink)}
+.nb-under{display:grid;gap:12px}.nb-under:empty{display:none}
+.nb-options,.nb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nb-options button,.nb-chips button{background:var(--raise);border-radius:4px;padding:8px 14px;text-align:left;line-height:1.2}
+.nb-options .on,.nb-chips .on{background:var(--flame);color:var(--ink);font-weight:700}
+.nb-for,.nb-against{padding:10px 14px;border-radius:4px;background:var(--night)}
+.nb-for h4{color:var(--flame)}.nb-against{background:#58222a}
+.nb-note{font-weight:700;display:grid;gap:6px}
+.nb-note textarea{width:100%;font:18px/1.4 var(--ui);color:var(--ink);background:#e4d3ab;border:0;border-radius:4px;padding:10px 12px;resize:vertical}
+.nb-note textarea::placeholder{color:#6b5236}
+.nb-person,.nb-clue{display:grid;gap:10px;padding:14px;background:var(--night);border-radius:4px}
+.nb-head{display:flex;gap:12px;align-items:center}.nb-head canvas{width:66px;height:66px;border-radius:50%;background:var(--raise);flex:none}.nb-head p{color:var(--dim)}
+.nb-stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nb-stamps button{background:var(--raise);border-radius:4px}
+.nb-stamps .on{font-weight:700;background:var(--bone);color:var(--ink)}.nb-stamps .on.suspect{background:var(--wine);color:#fff}
+.nb-kind{font-size:15px;color:var(--dim)}.nb-kind::first-letter{text-transform:uppercase}
+.nb-link{color:var(--flame)}
+.nb-again{justify-self:start;color:var(--flame);font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:0}
+.nb-q{background:var(--night);border-radius:4px}.nb-ask{width:100%;padding:12px 14px;text-align:left;font:400 21px/1.25 var(--play)}
+.nb-ask::after{content:"?";float:right;margin-left:12px;color:var(--flame);font-size:24px}
+.nb-ask[aria-expanded=true]{color:var(--flame)}
+.nb-pick{padding:2px 14px 14px;display:grid;gap:8px}.nb-msg{min-height:1.4em;color:var(--flame);font-weight:500}
+.nb-q.done{padding:12px 14px;display:grid;gap:4px}

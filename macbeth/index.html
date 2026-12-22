@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immersive Shakespeare: Macbeth</title>
+<meta name="claude:search" content="A whodunit set in Macbeth. King Duncan is dead at Inverness and the player, a stranger, finds out who killed him. Painted lamplit rooms, ghostly memories of the night before, a detective notebook with suspects, clues, questions and a theory to revise, and puzzles solved from the lines of the play. Lines from the play appear on parchment and new text on a dark panel. Made for phones. An adventure game, detective game or mystery game.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/notebook.css">
+<link rel="stylesheet" href="css/macbeth.css">
+</head>
+<body data-stage="title">
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="shadow"></div>
+
+<header id="hud" hidden>
+  <button id="mapB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span id="place"></span></button>
+  <div class="pair"><button id="vocB" class="ic" aria-label="Voices are on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4z"/><path class="wave" d="M8 9h8M8 12.5h5"/><path class="cut" d="M3 3l18 18"/></svg></button>
+  <button id="sndB" class="ic" aria-label="Sound is on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9q3 3 0 6M18.5 6.5q5 5.5 0 11"/><path class="cut" d="M3 3l18 18"/></svg></button></div>
+</header>
+<nav id="spots" aria-label="Things you can look at here"></nav>
+
+<div id="dock" hidden>
+  <p id="using" hidden><span id="usingT"></span><button id="cancelUse">Put away</button></p>
+  <button id="lookB" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Look</button>
+  <div id="bag" aria-label="Satchel"></div>
+  <button id="jB" class="tool wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13v18H5zM9 3v18M12 8h3M12 12h3"/></svg><span>Notes <b id="jn">0</b></span></button>
+</div>
+
+<div id="when" aria-live="polite" hidden><p id="whenT"></p><p id="whereT"></p></div>
+<div id="flash" aria-hidden="true"></div>
+
+<section id="talk" class="sheet game" tabindex="-1" hidden>
+  <div class="top"><canvas id="face" width="168" height="168" hidden></canvas><div><p id="src"></p><p id="who"></p></div><button id="again2" class="hear" hidden>Hear it again</button></div>
+  <div aria-live="polite"><p id="text"></p></div>
+  <p id="gloss" hidden></p>
+  <div id="opts"></div>
+  <button id="next">Continue</button>
+</section>
+
+<section id="title">
+  <h1>Immersive Shakespeare</h1>
+  <p class="play-name">Macbeth</p>
+  <p>The King was murdered in the night. Everyone in the castle has a story. Find out whose is true.</p>
+  <div><p id="wait">Lighting the candles…</p><button id="resume" class="main" hidden></button><button id="begin" class="main" hidden>Begin</button></div>
+</section>
+
+<section id="make" hidden>
+  <form id="makeForm" autocomplete="off">
+    <canvas id="makeFace" width="640" height="480" aria-label="Your character"></canvas>
+    <div class="controls">
+      <h2>Who are you?</h2>
+      <p>A stranger at Inverness, who serves none of the thanes.</p>
+      <label class="name" for="name">Name<input id="name" maxlength="24" placeholder="Stranger"></label>
+      <div id="makeOpts"></div>
+      <div class="go"><button type="button" class="quiet" id="surprise">Surprise me</button><button class="main">Go to Inverness</button></div>
+    </div>
+  </form>
+</section>
+
+<section id="end" hidden>
+  <canvas id="endFace" width="300" height="300" aria-hidden="true"></canvas>
+  <blockquote class="play" id="endQuote"></blockquote>
+  <h2 id="endName"></h2><p id="endCount"></p><button id="again" class="main">Play again with another trade</button>
+</section>
+
+<div id="pageWrap" hidden><div id="page" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="veil" aria-hidden="true"></div>
+<p id="toast" role="status"></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
